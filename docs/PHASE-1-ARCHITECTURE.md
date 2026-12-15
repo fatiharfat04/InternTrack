@@ -252,10 +252,10 @@ Daftar berpaginasi:
 API mengirim **kode** (`published`, `submitted`, `studying`, `sma`), frontend memetakan ke label Indonesia (`Published`, `Submitted`, `Sedang menempuh`, `SMA/MA`). Tidak ada label yang disimpan di database.
 
 ### 4.4 Tanggal & waktu
-- Zona aplikasi: `Asia/Jakarta`.
-- `jobs.deadline`: `YYYY-MM-DD`, berlaku sampai 23:59:59 (D-05).
+- Timestamp disimpan di database dalam **UTC**; tampilan diformat ke `Asia/Jakarta` (T-14).
+- `jobs.deadline`: `YYYY-MM-DD`, berlaku sampai 23:59:59 WIB (D-05).
 - `interviews.scheduled_at`: ISO-8601 dengan offset (`2027-01-10T09:00:00+07:00`).
-- Frontend memformat lewat `Intl.DateTimeFormat('id-ID')`.
+- Frontend memformat lewat `Intl.DateTimeFormat('id-ID')` dengan zona `Asia/Jakarta`.
 
 ### 4.5 Paginasi
 Default 10 item (lowongan publik, lamaran, pelamar, pengguna, kategori, notifikasi). Parameter `page`; filter tambahan per endpoint. Semua daftar panjang wajib berpaginasi di server.
@@ -358,7 +358,7 @@ withdrawAllowed = [submitted, reviewing, shortlisted, interview]
 ### 6.5 Profil pendidikan & BR-11
 Lengkap bila: `education_level`, `education_status`, `institution`, `major` terisi **dan** (`current_term` terisi bila `studying` / `graduation_year` terisi bila `graduated`).
 Validasi kondisional (Form Request):
-- `studying` → `current_term` wajib, dalam rentang jenjang (SMA/SMK kelas 10–13, Diploma semester 1–8, Sarjana 1–14); `graduation_year` harus null.
+- `studying` → `current_term` wajib, dalam rentang jenjang (SMA/MA kelas 10–12, SMK kelas 10–13, Diploma semester 1–8, Sarjana 1–14); `graduation_year` harus null.
 - `graduated` → `graduation_year` wajib, 4 digit, ≤ tahun berjalan; `current_term` null.
 - `grade_average` opsional: 0–100 untuk SMA/SMK, 0–4.00 untuk Diploma/Sarjana.
 - `student_number`, `phone` opsional.

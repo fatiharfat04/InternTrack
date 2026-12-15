@@ -21,6 +21,17 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   const home = ROLE_HOME[user.role];
 
+  const navItems: Array<{ to: string; label: string; end: boolean }> = [
+    { to: home, label: 'Beranda', end: true },
+    ...(user.role === 'student'
+      ? [{ to: '/student/education', label: 'Profil Pendidikan', end: false }]
+      : []),
+    ...(user.role === 'company'
+      ? [{ to: '/company/profile', label: 'Profil Perusahaan', end: false }]
+      : []),
+    { to: '/account', label: 'Akun', end: false },
+  ];
+
   const handleLogout = async () => {
     setLoggingOut(true);
 
@@ -43,31 +54,23 @@ export function AppLayout({ children }: AppLayoutProps) {
             >
               Intern<span className="text-[#4F6E68]">Track</span>
             </Link>
-            <nav aria-label="Navigasi utama" className="flex items-center gap-1">
-              <NavLink
-                to={home}
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[#678983]/15 text-[#181D31]'
-                      : 'text-[#59616B] hover:bg-[#E6DDC4]/60 hover:text-[#181D31]'
-                  }`
-                }
-              >
-                Beranda
-              </NavLink>
-              <NavLink
-                to="/account"
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-[#678983]/15 text-[#181D31]'
-                      : 'text-[#59616B] hover:bg-[#E6DDC4]/60 hover:text-[#181D31]'
-                  }`
-                }
-              >
-                Akun
-              </NavLink>
+            <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#678983]/15 text-[#181D31]'
+                        : 'text-[#59616B] hover:bg-[#E6DDC4]/60 hover:text-[#181D31]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
             </nav>
           </div>
 

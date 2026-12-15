@@ -1,4 +1,11 @@
-import { CalendarClock, FileText, ShieldCheck, UserRound } from 'lucide-react';
+import {
+  ArrowRight,
+  Building2,
+  FileText,
+  GraduationCap,
+  ShieldCheck,
+  UserRound,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { ROLE_LABEL } from '../../types/api';
@@ -13,8 +20,8 @@ const ROLE_DESCRIPTION = {
 } as const;
 
 /**
- * Beranda sementara setelah login. Modul dashboard per role dibangun pada fase
- * berikutnya sesuai urutan FR di SRS.
+ * Beranda setelah login. Tautan cepat diarahkan ke modul yang sudah tersedia;
+ * modul lain menyusul sesuai urutan FR di SRS.
  */
 export function DashboardPage() {
   const { user } = useAuth();
@@ -52,28 +59,70 @@ export function DashboardPage() {
           </dl>
           <Link
             to="/account"
-            className="mt-4 inline-flex text-sm font-semibold text-[#4F6E68] hover:underline"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#4F6E68] hover:underline"
           >
             Kelola profil akun
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </section>
 
-        <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
-          <div className="flex items-center gap-2 text-[#4F6E68]">
-            <FileText className="h-4 w-4" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[#181D31]">Modul berikutnya</h2>
-          </div>
-          <ul className="mt-4 space-y-2 text-sm text-[#59616B]">
-            <li className="flex items-start gap-2">
-              <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#678983]" aria-hidden="true" />
-              <span>Dashboard, lowongan, lamaran, dan wawancara akan tersedia bertahap.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#678983]" aria-hidden="true" />
-              <span>Sesi login aman berbasis cookie; tidak ada token di penyimpanan browser.</span>
-            </li>
-          </ul>
-        </section>
+        {user.role === 'student' && (
+          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+            <div className="flex items-center gap-2 text-[#4F6E68]">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[#181D31]">Profil Pendidikan</h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+              Lengkapi jenjang, status, institusi, jurusan, serta kelas atau semester berjalan
+              (atau tahun lulus). Profil yang lengkap menjadi syarat sebelum mengirim lamaran.
+            </p>
+            <Link
+              to="/student/education"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+            >
+              Buka Profil Pendidikan
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </section>
+        )}
+
+        {user.role === 'company' && (
+          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+            <div className="flex items-center gap-2 text-[#4F6E68]">
+              <Building2 className="h-4 w-4" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[#181D31]">Profil Perusahaan</h2>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+              Lengkapi nama, deskripsi, dan alamat perusahaan, lalu ajukan verifikasi. Perusahaan
+              berstatus Approved dapat mempublikasikan lowongan.
+            </p>
+            <Link
+              to="/company/profile"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+            >
+              Buka Profil Perusahaan
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </section>
+        )}
+
+        {user.role === 'admin' && (
+          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+            <div className="flex items-center gap-2 text-[#4F6E68]">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[#181D31]">Modul berikutnya</h2>
+            </div>
+            <ul className="mt-4 space-y-2 text-sm text-[#59616B]">
+              <li className="flex items-start gap-2">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#678983]" aria-hidden="true" />
+                <span>
+                  Manajemen pengguna, verifikasi perusahaan, kategori, dan statistik tersedia
+                  bertahap.
+                </span>
+              </li>
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

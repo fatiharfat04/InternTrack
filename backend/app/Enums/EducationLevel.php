@@ -35,7 +35,8 @@ enum EducationLevel: string
     public function termRange(): array
     {
         return match ($this) {
-            self::Sma, self::Smk => [10, 13],
+            self::Sma => [10, 12],
+            self::Smk => [10, 13],
             self::Diploma => [1, 8],
             self::Sarjana => [1, 14],
         };

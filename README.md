@@ -96,17 +96,18 @@ tanpa konfigurasi CORS lintas origin.
 - `docs/PHASE-2-SETUP.md` — setup lingkungan & tooling
 - `docs/PHASE-3-DATABASE.md` — implementasi skema basis data
 - `docs/PHASE-4-AUTH.md` — autentikasi, sesi, dan profil akun
+- `docs/PHASE-5-PROFILE.md` — profil pendidikan Student & profil/verifikasi perusahaan
 - `docs/DATABASE.md` — referensi skema & kamus data
 - `docs/TESTING-REPORT.md` — hasil pengujian (diisi pada fase pengujian)
 
 ## Status pengembangan
 
-Fase 0–4 selesai: audit, arsitektur, setup, skema basis data 9 tabel, serta
-autentikasi & akun (registrasi, login/logout, sesi Sanctum, rate limit, profil
-akun, ubah kata sandi) dengan halaman UI-01, UI-02, dan UI-04.
+Fase 0–5 selesai: audit, arsitektur, setup, skema basis data 9 tabel,
+autentikasi & akun (UI-01, UI-02, UI-04), serta profil pendidikan Student
+(UI-05) dan profil/verifikasi perusahaan (UI-10).
 
-Modul profil pendidikan/perusahaan, lowongan, lamaran, wawancara, notifikasi,
-statistik, dan pengelolaan Admin dikerjakan pada fase berikutnya.
+Modul lowongan, lamaran, wawancara, notifikasi, statistik, dan pengelolaan
+Admin dikerjakan pada fase berikutnya.
 
 Akun Admin awal dibuat oleh `AdminSeeder` dengan kredensial dari `.env`
 (`ADMIN_EMAIL`/`ADMIN_PASSWORD`; default pengembangan

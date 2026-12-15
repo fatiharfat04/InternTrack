@@ -7,8 +7,10 @@ import { useAuth } from './contexts/AuthContext';
 import { AccountProfilePage } from './pages/account/AccountProfilePage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
+import { CompanyProfilePage } from './pages/company/CompanyProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NotFoundPage } from './pages/errors/ForbiddenPage';
+import { StudentEducationPage } from './pages/student/StudentEducationPage';
 import { ROLE_HOME, type UserRole } from './types/api';
 
 function HomeRedirect() {
@@ -60,10 +62,26 @@ export default function App() {
         }
       />
       <Route
+        path="/student/education"
+        element={
+          <ProtectedLayout roles={['student']}>
+            <StudentEducationPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
         path="/company"
         element={
           <ProtectedLayout roles={['company']}>
             <DashboardPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/company/profile"
+        element={
+          <ProtectedLayout roles={['company']}>
+            <CompanyProfilePage />
           </ProtectedLayout>
         }
       />

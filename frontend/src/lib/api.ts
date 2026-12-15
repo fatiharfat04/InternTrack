@@ -1,9 +1,14 @@
 import type {
   AccountPayload,
+  CompanyProfile,
+  CompanyProfilePayload,
   FieldErrors,
   LoginPayload,
   PasswordPayload,
   RegisterPayload,
+  StudentProfile,
+  StudentProfilePayload,
+  StudentProfileResponse,
   User,
 } from '../types/api';
 
@@ -183,5 +188,34 @@ export const api = {
       unwrap<User>(await request('/account', { method: 'PATCH', body: payload })),
     changePassword: (payload: PasswordPayload): Promise<void> =>
       request('/account/password', { method: 'PUT', body: payload }),
+  },
+
+  /** FR-06 / UI-05: profil pendidikan Student (EDU-01, EDU-02). */
+  studentProfile: {
+    get: async (): Promise<StudentProfileResponse> => {
+      const payload = await request<{ data: StudentProfile; is_complete: boolean }>(
+        '/student/profile'
+      );
+
+      return { profile: payload.data, isComplete: payload.is_complete };
+    },
+    update: async (payload: StudentProfilePayload): Promise<StudentProfileResponse> => {
+      const response = await request<{ data: StudentProfile; is_complete: boolean }>(
+        '/student/profile',
+        { method: 'PUT', body: payload }
+      );
+
+      return { profile: response.data, isComplete: response.is_complete };
+    },
+  },
+
+  /** FR-14 / UI-10: profil perusahaan dan pengajuan verifikasi. */
+  companyProfile: {
+    get: async (): Promise<CompanyProfile> =>
+      unwrap<CompanyProfile>(await request('/company/profile')),
+    update: async (payload: CompanyProfilePayload): Promise<CompanyProfile> =>
+      unwrap<CompanyProfile>(await request('/company/profile', { method: 'PUT', body: payload })),
+    submitVerification: async (): Promise<CompanyProfile> =>
+      unwrap<CompanyProfile>(await request('/company/verification', { method: 'POST' })),
   },
 };

@@ -120,4 +120,100 @@ describe('api client', () => {
       message: 'Terjadi galat pada server. Silakan coba lagi.',
     });
   });
+
+  it('studentProfile memetakan data dan is_complete dari EDU-01', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        data: {
+          education_level: 'sarjana',
+          education_status: 'studying',
+          institution: 'Universitas Indonesia',
+          major: 'Teknik Informatika',
+          student_number: '2106123456',
+          current_term: 4,
+          graduation_year: null,
+          grade_average: 3.75,
+          phone: null,
+        },
+        is_complete: true,
+      })
+    );
+
+    const result = await api.studentProfile.get();
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/student/profile');
+    expect(result.isComplete).toBe(true);
+    expect(result.profile.institution).toBe('Universitas Indonesia');
+    expect(result.profile.grade_average).toBe(3.75);
+  });
+
+  it('studentProfile.update mengirim PUT dan memetakan is_complete', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            education_level: 'sma',
+            education_status: 'graduated',
+            institution: 'SMA Negeri 1 Bandung',
+            major: 'IPA',
+            student_number: null,
+            current_term: null,
+            graduation_year: 2024,
+            grade_average: null,
+            phone: null,
+          },
+          is_complete: true,
+        })
+      );
+
+    const result = await api.studentProfile.update({
+      education_level: 'sma',
+      education_status: 'graduated',
+      institution: 'SMA Negeri 1 Bandung',
+      major: 'IPA',
+      student_number: null,
+      current_term: null,
+      graduation_year: 2024,
+      grade_average: null,
+      phone: null,
+    });
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/student/profile');
+    const options = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(options.method).toBe('PUT');
+    expect(JSON.parse(options.body as string)).toMatchObject({
+      education_level: 'sma',
+      graduation_year: 2024,
+    });
+    expect(result.isComplete).toBe(true);
+    expect(result.profile.graduation_year).toBe(2024);
+  });
+
+  it('companyProfile.submitVerification mengirim POST dan membuka data', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            id: 3,
+            name: 'PT Maju Bersama',
+            description: 'Deskripsi',
+            address: 'Alamat',
+            website: null,
+            status: 'pending',
+            rejection_reason: null,
+            submitted_at: '2026-12-15T03:00:00.000000Z',
+            is_profile_complete: true,
+          },
+        })
+      );
+
+    const company = await api.companyProfile.submitVerification();
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/company/verification');
+    expect((fetchMock.mock.calls[1][1] as RequestInit).method).toBe('POST');
+    expect(company.status).toBe('pending');
+    expect(company.submitted_at).toBe('2026-12-15T03:00:00.000000Z');
+  });
 });
