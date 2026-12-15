@@ -99,6 +99,10 @@ tanpa konfigurasi CORS lintas origin.
 
 ## Status pengembangan
 
-Fase 0 (audit) dan Fase 1 (desain) selesai. Fase 2 (project setup) menyiapkan
-repositori, backend Laravel, database, dan tooling frontend. Modul fitur
-dikerjakan pada fase berikutnya.
+Fase 0 (audit), Fase 1 (desain), Fase 2 (setup), dan Fase 3 (skema basis data)
+selesai. Skema 9 tabel, enum, model, factory, dan seeder sudah tersedia.
+Modul API dan integrasi frontend dikerjakan pada fase berikutnya.
+
+Akun Admin awal dibuat oleh `AdminSeeder` dengan kredensial dari `.env`
+(`ADMIN_EMAIL`/`ADMIN_PASSWORD`; default pengembangan
+`admin@interntrack.local` / `Admin#12345`). Ganti sebelum produksi.
