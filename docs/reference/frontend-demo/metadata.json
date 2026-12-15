@@ -1,0 +1,6 @@
+{
+  "name": "InternTrack",
+  "description": "Internship Management & Recruitment Platform connecting students, educational institutions, and companies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment (jangan pernah commit kredensial)
+.env
+.env.*
+!.env.example
+
+# Hasil build & cache
+dist/
+build/
+coverage/
+.frontend-build/
+
+# Log & berkas runtime
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Berkas privat (CV) tidak boleh masuk repositori
+backend/storage/app/private/cvs/
+backend/storage/app/private/*.pdf
+
+# Database lokal
+*.sqlite
+*.sqlite3
+
+# Berkas sistem / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

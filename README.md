@@ -1,0 +1,104 @@
+# InternTrack
+
+Platform manajemen magang dan rekrutmen yang menghubungkan pelajar/mahasiswa,
+perusahaan mitra, dan administrator platform.
+
+Aplikasi dibangun mengikuti **SRS_InternTrack_v0.7.docx** sebagai satu-satunya
+sumber kebenaran requirement (FR-01…FR-29, BR-01…BR-11, UI-01…UI-21,
+NFR-01…NFR-30).
+
+## Stack
+
+| Lapisan | Teknologi |
+|---|---|
+| Frontend | React 19 + TypeScript + Vite + Tailwind CSS 4 + React Router 7 + Chart.js |
+| Backend | Laravel 13 (PHP 8.4) + Sanctum stateful SPA |
+| Database | MySQL 8.4 (`interntrack`) |
+| PDF | DomPDF (server-side, satu-satunya Blade) |
+| Pengujian | PHPUnit (backend), Vitest + React Testing Library (frontend) |
+
+Token autentikasi **tidak** disimpan di `localStorage`/`sessionStorage`.
+Sesi memakai cookie HttpOnly + header `X-XSRF-TOKEN` (Sanctum SPA).
+
+## Struktur repositori
+
+```
+InternTrack/
+├─ backend/     Laravel 13 — REST API /api/*, policy, service, migration, seeder
+├─ frontend/    React SPA — halaman, api client, auth context, route guard
+├─ docs/        dokumen audit, arsitektur, API, database, laporan pengujian
+│  └─ reference/frontend-demo/   arsip prototipe visual awal
+├─ SRS_InternTrack_v0.7.docx
+└─ README.md
+```
+
+## Prasyarat
+
+- PHP 8.3+ (diuji pada PHP 8.4.12) dengan ekstensi `pdo_mysql`, `mbstring`,
+  `openssl`, `fileinfo`, `gd`, `zip`, `curl`, `dom`
+- Composer 2.x
+- Node.js 20+ dan npm
+- MySQL 8.x yang berjalan di `127.0.0.1:3306`
+
+## Instalasi
+
+### 1. Database
+
+Jalankan MySQL (pada Laragon: menu **Start All**), lalu buat database:
+
+```sql
+CREATE DATABASE interntrack
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+```
+
+### 2. Backend
+
+```bash
+cd backend
+composer install
+cp .env.example .env        # Windows: copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve           # http://localhost:8000
+```
+
+Sesuaikan `DB_USERNAME` / `DB_PASSWORD` pada `backend/.env` bila perlu.
+Konfigurasi bawaan: `DB_DATABASE=interntrack`, `DB_USERNAME=root`, password kosong.
+
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                 # http://localhost:5173
+```
+
+Vite mem-proxy `/api` dan `/sanctum` ke `http://localhost:8000`, sehingga SPA
+dan API berbagi origin `localhost:5173` dan cookie sesi Sanctum dapat dipakai
+tanpa konfigurasi CORS lintas origin.
+
+## Perintah penting
+
+| Perintah | Lokasi | Fungsi |
+|---|---|---|
+| `php artisan migrate:fresh --seed` | backend | bangun ulang skema + data awal |
+| `php artisan test` | backend | menjalankan PHPUnit |
+| `php artisan route:list` | backend | daftar endpoint API |
+| `npm run dev` | frontend | server pengembangan Vite |
+| `npm run build` | frontend | type-check + build produksi |
+| `npm test` | frontend | Vitest (sekali jalan) |
+
+## Dokumentasi
+
+- `docs/PHASE-0-PROJECT-AUDIT.md` — audit kondisi awal proyek
+- `docs/PHASE-1-ARCHITECTURE.md` — arsitektur, matriks otorisasi, kontrak API
+- `docs/API.md` — referensi endpoint (diisi bertahap)
+- `docs/DATABASE.md` — skema & kamus data (diisi bertahap)
+- `docs/TESTING-REPORT.md` — hasil pengujian (diisi pada fase pengujian)
+
+## Status pengembangan
+
+Fase 0 (audit) dan Fase 1 (desain) selesai. Fase 2 (project setup) menyiapkan
+repositori, backend Laravel, database, dan tooling frontend. Modul fitur
+dikerjakan pada fase berikutnya.
