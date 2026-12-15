@@ -1,20 +1,10 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Frontend Demo (Arsip)
 
-# Run and deploy your AI Studio app
+Salinan frontend prototipe berbasis data mock dari Phase 0/2. Kode ini **tidak**
+dipakai lagi oleh aplikasi produksi; disimpan sebagai referensi visual dan alur
+layar (UI-01…UI-21) ketika membangun frontend sebenarnya pada fase berikutnya.
 
-This contains everything you need to run your app locally.
+- `src/` — salinan `frontend/src` saat demo masih aktif (state machine + mock DB).
+- Frontend aktif berada di `frontend/src` dan memakai React Router + REST API Laravel.
 
-View your app in AI Studio: https://ai.studio/apps/2f43f41a-62c9-4af8-82f6-1c633486392c
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Jangan mengimpor berkas dari folder ini.

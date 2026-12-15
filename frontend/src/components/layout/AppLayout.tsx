@@ -1,0 +1,106 @@
+import { LogOut, UserRound } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { ROLE_HOME, ROLE_LABEL } from '../../types/api';
+
+interface AppLayoutProps {
+  children: ReactNode;
+}
+
+/**
+ * Kerangka halaman untuk pengguna yang sudah login (header, navigasi, footer).
+ * Navigasi fitur lengkap ditambahkan pada fase berikutnya.
+ */
+export function AppLayout({ children }: AppLayoutProps) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  if (user === null) return null;
+
+  const home = ROLE_HOME[user.role];
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      navigate('/login', { replace: true });
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F0E9D2]">
+      <header className="sticky top-0 z-40 border-b border-[#D8D0BB] bg-[#F0E9D2]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-5">
+            <Link
+              to={home}
+              className="text-lg font-bold tracking-tight text-[#181D31]"
+            >
+              Intern<span className="text-[#4F6E68]">Track</span>
+            </Link>
+            <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+              <NavLink
+                to={home}
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#678983]/15 text-[#181D31]'
+                      : 'text-[#59616B] hover:bg-[#E6DDC4]/60 hover:text-[#181D31]'
+                  }`
+                }
+              >
+                Beranda
+              </NavLink>
+              <NavLink
+                to="/account"
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#678983]/15 text-[#181D31]'
+                      : 'text-[#59616B] hover:bg-[#E6DDC4]/60 hover:text-[#181D31]'
+                  }`
+                }
+              >
+                Akun
+              </NavLink>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-semibold text-[#181D31]">{user.name}</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[#59616B]">
+                {ROLE_LABEL[user.role]}
+              </p>
+            </div>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#678983]/15 text-[#4F6E68]">
+              <UserRound className="h-4.5 w-4.5" aria-hidden="true" />
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="flex items-center gap-1.5 rounded-lg border border-[#D8D0BB] bg-white px-3 py-2 text-xs font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              {loggingOut ? 'Keluar…' : 'Keluar'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        {children}
+      </main>
+
+      <footer className="border-t border-[#D8D0BB] px-4 py-4 text-center text-xs text-[#59616B]">
+        InternTrack — sistem manajemen magang dan rekrutmen.
+      </footer>
+    </div>
+  );
+}

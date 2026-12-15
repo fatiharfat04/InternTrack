@@ -25,14 +25,19 @@ Backend harus berjalan di `http://localhost:8000` (`php artisan serve`).
 
 | Folder | Isi |
 |---|---|
-| `api/` | client HTTP + fungsi per domain endpoint |
-| `context/` | AuthContext, ToastContext |
-| `routes/` | definisi route & ProtectedRoute |
-| `pages/` | halaman per peran (public, auth, student, company, admin, shared) |
-| `components/` | layout, UI, form |
-| `types/` | tipe data yang selaras dengan API Resource |
-| `utils/` | format tanggal, label enum, validasi tampilan |
+| `lib/` | client HTTP (`api.ts`), penanganan CSRF & `ApiError` |
+| `contexts/` | `AuthContext` (sesi, login, register, akun) |
+| `components/` | layout, route guard, komponen UI |
+| `pages/auth/` | UI-01 Register, UI-02 Login |
+| `pages/account/` | UI-04 Profil Akun & kata sandi |
+| `pages/dashboard/` | beranda sementara per role |
+| `pages/errors/` | 403 (UI-19) dan 404 |
+| `types/` | tipe yang selaras dengan API Resource |
 | `test/` | setup Vitest |
 
 Tidak ada token autentikasi di `localStorage`; identitas berasal dari
-`GET /api/user` dan cookie sesi HttpOnly.
+`GET /api/user` dan cookie sesi HttpOnly. Setiap request yang mengubah data
+meminta `/sanctum/csrf-cookie` lalu mengirim header `X-XSRF-TOKEN`.
+
+Prototipe lama berbasis data mock diarsipkan di
+`docs/reference/frontend-demo/` dan tidak diimpor aplikasi.

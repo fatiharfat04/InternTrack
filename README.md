@@ -93,15 +93,20 @@ tanpa konfigurasi CORS lintas origin.
 
 - `docs/PHASE-0-PROJECT-AUDIT.md` — audit kondisi awal proyek
 - `docs/PHASE-1-ARCHITECTURE.md` — arsitektur, matriks otorisasi, kontrak API
-- `docs/API.md` — referensi endpoint (diisi bertahap)
-- `docs/DATABASE.md` — skema & kamus data (diisi bertahap)
+- `docs/PHASE-2-SETUP.md` — setup lingkungan & tooling
+- `docs/PHASE-3-DATABASE.md` — implementasi skema basis data
+- `docs/PHASE-4-AUTH.md` — autentikasi, sesi, dan profil akun
+- `docs/DATABASE.md` — referensi skema & kamus data
 - `docs/TESTING-REPORT.md` — hasil pengujian (diisi pada fase pengujian)
 
 ## Status pengembangan
 
-Fase 0 (audit), Fase 1 (desain), Fase 2 (setup), dan Fase 3 (skema basis data)
-selesai. Skema 9 tabel, enum, model, factory, dan seeder sudah tersedia.
-Modul API dan integrasi frontend dikerjakan pada fase berikutnya.
+Fase 0–4 selesai: audit, arsitektur, setup, skema basis data 9 tabel, serta
+autentikasi & akun (registrasi, login/logout, sesi Sanctum, rate limit, profil
+akun, ubah kata sandi) dengan halaman UI-01, UI-02, dan UI-04.
+
+Modul profil pendidikan/perusahaan, lowongan, lamaran, wawancara, notifikasi,
+statistik, dan pengelolaan Admin dikerjakan pada fase berikutnya.
 
 Akun Admin awal dibuat oleh `AdminSeeder` dengan kredensial dari `.env`
 (`ADMIN_EMAIL`/`ADMIN_PASSWORD`; default pengembangan
