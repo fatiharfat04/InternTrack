@@ -99,4 +99,36 @@ describe('LoginPage', () => {
       password: 'rahasia123',
     });
   });
+
+  it('mengembalikan pengguna ke lowongan tujuan setelah login dari ajakan Lamar', async () => {
+    const user = userEvent.setup();
+    loginMock.mockResolvedValue({
+      id: 1,
+      name: 'Budi',
+      email: 'budi@example.com',
+      role: 'student',
+    });
+
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/login', state: { from: '/jobs/1?apply=1' } }]}
+      >
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/jobs/:id" element={<div>halaman lowongan tujuan</div>} />
+          <Route path="/student" element={<div>beranda student</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Anda akan diarahkan kembali/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Alamat Email'), 'budi@example.com');
+    await user.type(screen.getByLabelText('Kata Sandi'), 'rahasia123');
+    await user.click(screen.getByRole('button', { name: 'Login' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('halaman lowongan tujuan')).toBeInTheDocument();
+    });
+  });
 });

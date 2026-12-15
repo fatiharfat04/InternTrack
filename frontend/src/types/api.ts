@@ -132,3 +132,84 @@ export const COMPANY_STATUS_LABEL: Record<CompanyStatus, string> = {
   approved: 'Approved',
   rejected: 'Rejected',
 };
+
+/* -------------------------------------------------------------------------- */
+/* FR-07–FR-10 — Lowongan publik, kategori, dan pengajuan lamaran              */
+/* (JOB-01, JOB-02, CAT-00, APP-01)                                            */
+/* -------------------------------------------------------------------------- */
+
+export type JobStatus = 'draft' | 'published' | 'closed';
+
+export interface Category {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface Job {
+  id: number;
+  title: string;
+  description: string;
+  requirements: string | null;
+  location: string;
+  quota: number | null;
+  duration_months: number | null;
+  /** Tanggal batas lamaran (YYYY-MM-DD), berlaku s.d. 23:59 Asia/Jakarta. */
+  deadline: string;
+  status: JobStatus;
+  category: {
+    id: number;
+    name: string;
+  };
+  company: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface JobFilters {
+  q?: string;
+  category_id?: number;
+  location?: string;
+  page?: number;
+}
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  from: number | null;
+  to: number | null;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  meta: PaginationMeta;
+}
+
+export type ApplicationStatus =
+  | 'submitted'
+  | 'reviewing'
+  | 'shortlisted'
+  | 'interview'
+  | 'accepted'
+  | 'rejected'
+  | 'withdrawn';
+
+export interface Application {
+  id: number;
+  job: Job;
+  status: ApplicationStatus;
+  applied_at: string;
+}
+
+export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
+  submitted: 'Submitted',
+  reviewing: 'Reviewing',
+  shortlisted: 'Shortlisted',
+  interview: 'Interview',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  withdrawn: 'Withdrawn',
+};

@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\CompanyVerificationController;
+use App\Http\Controllers\Api\PublicJobController;
 use App\Http\Controllers\Api\StudentProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +21,11 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
+// FR-07…FR-09 / UI-06, UI-07: lowongan & kategori publik (JOB-01, JOB-02, CAT-00).
+Route::get('/jobs', [PublicJobController::class, 'index']);
+Route::get('/jobs/{job}', [PublicJobController::class, 'show']);
+Route::get('/categories', [CategoryController::class, 'index']);
+
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
 });
@@ -30,9 +38,11 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 });
 
 // FR-06 / UI-05: profil pendidikan Student (EDU-01, EDU-02).
+// FR-10 / UI-07: pengajuan lamaran Student (APP-01).
 Route::middleware(['auth:sanctum', 'active', 'role:student'])->group(function (): void {
     Route::get('/student/profile', [StudentProfileController::class, 'show']);
     Route::put('/student/profile', [StudentProfileController::class, 'update']);
+    Route::post('/jobs/{job}/applications', [ApplicationController::class, 'store']);
 });
 
 // FR-14 / UI-10: profil perusahaan dan pengajuan verifikasi (CMP-01, CMP-02, VER-01).

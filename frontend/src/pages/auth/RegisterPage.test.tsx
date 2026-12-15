@@ -104,4 +104,34 @@ describe('RegisterPage', () => {
     const messages = await screen.findAllByText('Email sudah terdaftar.');
     expect(messages.length).toBeGreaterThanOrEqual(1);
   });
+
+  it('mengembalikan pengguna ke lowongan tujuan setelah registrasi dari ajakan Lamar', async () => {
+    registerMock.mockResolvedValue({
+      id: 3,
+      name: 'Budi Santoso',
+      email: 'budi@example.com',
+      role: 'student',
+    });
+
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/register', state: { from: '/jobs/1?apply=1' } }]}
+      >
+        <Routes>
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/jobs/:id" element={<div>halaman lowongan tujuan</div>} />
+          <Route path="/student" element={<div>beranda student</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/Anda akan diarahkan kembali ke lowongan/)).toBeInTheDocument();
+
+    const user = await fillForm();
+    await user.click(screen.getByRole('button', { name: 'Daftar' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('halaman lowongan tujuan')).toBeInTheDocument();
+    });
+  });
 });

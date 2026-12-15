@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { ROLE_HOME, type UserRole } from '../types/api';
+import { resolvePostAuthPath } from '../lib/redirect';
+import type { UserRole } from '../types/api';
 import { ForbiddenPage } from '../pages/errors/ForbiddenPage';
 import { FullPageLoader } from './ui/PageLoader';
 
@@ -45,13 +46,16 @@ export function ProtectedRoute({ children, roles }: ProtectedRouteProps) {
  */
 export function GuestOnlyRoute({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
+  const location = useLocation();
 
   if (status === 'loading') {
     return <FullPageLoader label="Memeriksa sesi…" />;
   }
 
   if (user !== null) {
-    return <Navigate to={ROLE_HOME[user.role]} replace />;
+    const from = (location.state as { from?: string } | null)?.from;
+
+    return <Navigate to={resolvePostAuthPath(user.role, from)} replace />;
   }
 
   return <>{children}</>;

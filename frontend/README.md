@@ -25,13 +25,14 @@ Backend harus berjalan di `http://localhost:8000` (`php artisan serve`).
 
 | Folder | Isi |
 |---|---|
-| `lib/` | client HTTP (`api.ts`), penanganan CSRF & `ApiError`, format tanggal (`format.ts`) |
+| `lib/` | client HTTP (`api.ts`), penanganan CSRF & `ApiError`, format tanggal (`format.ts`), pengalihan pasca-login (`redirect.ts`) |
 | `contexts/` | `AuthContext` (sesi, login, register, akun) |
-| `components/` | layout, route guard, komponen UI |
+| `components/` | layout, route guard, komponen UI (termasuk dialog ajakan Login/Register `GuestApplyPrompt`) |
 | `pages/auth/` | UI-01 Register, UI-02 Login |
 | `pages/account/` | UI-04 Profil Akun & kata sandi |
 | `pages/student/` | UI-05 Profil Pendidikan |
 | `pages/company/` | UI-10 Profil Perusahaan & verifikasi |
+| `pages/jobs/` | UI-06 Daftar Lowongan Publik (`/`), UI-07 Detail Lowongan & Formulir Lamaran (`/jobs/:id`) |
 | `pages/dashboard/` | beranda sementara per role |
 | `pages/errors/` | 403 (UI-19) dan 404 |
 | `types/` | tipe yang selaras dengan API Resource |

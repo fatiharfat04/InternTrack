@@ -1,9 +1,15 @@
 import type {
   AccountPayload,
+  Application,
+  Category,
   CompanyProfile,
   CompanyProfilePayload,
   FieldErrors,
+  Job,
+  JobFilters,
   LoginPayload,
+  Paginated,
+  PaginationMeta,
   PasswordPayload,
   RegisterPayload,
   StudentProfile,
@@ -125,6 +131,7 @@ interface RequestOptions {
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? 'GET';
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
   if (method !== 'GET') {
     await ensureCsrfCookie();
@@ -140,7 +147,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers['X-XSRF-TOKEN'] = xsrfToken;
   }
 
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -148,7 +155,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     method,
     credentials: 'include',
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body:
+      options.body === undefined
+        ? undefined
+        : isFormData
+          ? (options.body as FormData)
+          : JSON.stringify(options.body),
   });
 
   const payload = await parseBody(response);
@@ -170,6 +182,29 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 function unwrap<T>(payload: unknown): T {
   return (payload as { data: T }).data;
+}
+
+function unwrapPaginated<T>(payload: unknown): Paginated<T> {
+  const source = payload as { data: T[]; meta: PaginationMeta };
+
+  return { items: source.data, meta: source.meta };
+}
+
+function withQuery(
+  path: string,
+  params: Record<string, string | number | undefined>
+): string {
+  const search = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value === undefined) return;
+    if (typeof value === 'string' && value.trim() === '') return;
+    search.set(key, String(value));
+  });
+
+  const query = search.toString();
+
+  return query === '' ? path : `${path}?${query}`;
 }
 
 export const api = {
@@ -217,5 +252,35 @@ export const api = {
       unwrap<CompanyProfile>(await request('/company/profile', { method: 'PUT', body: payload })),
     submitVerification: async (): Promise<CompanyProfile> =>
       unwrap<CompanyProfile>(await request('/company/verification', { method: 'POST' })),
+  },
+
+  /** FR-08 / CAT-00: kategori publik untuk filter lowongan. */
+  categories: {
+    list: async (): Promise<Category[]> =>
+      unwrap<Category[]>(await request('/categories')),
+  },
+
+  /** FR-07–FR-10 / UI-06, UI-07: lowongan publik dan pengajuan lamaran. */
+  jobs: {
+    list: async (filters: JobFilters = {}): Promise<Paginated<Job>> => {
+      const path = withQuery('/jobs', {
+        q: filters.q?.trim(),
+        category_id: filters.category_id,
+        location: filters.location?.trim(),
+        page: filters.page,
+      });
+
+      return unwrapPaginated<Job>(await request(path));
+    },
+    get: async (id: number | string): Promise<Job> =>
+      unwrap<Job>(await request(`/jobs/${id}`)),
+    apply: async (id: number | string, cv: File): Promise<Application> => {
+      const form = new FormData();
+      form.append('cv', cv);
+
+      return unwrap<Application>(
+        await request(`/jobs/${id}/applications`, { method: 'POST', body: form })
+      );
+    },
   },
 };

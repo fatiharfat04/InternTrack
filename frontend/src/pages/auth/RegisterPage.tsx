@@ -1,16 +1,20 @@
 import { AlertCircle, Building2, GraduationCap } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthShell } from '../../components/ui/PageLoader';
 import { useAuth } from '../../contexts/AuthContext';
 import { ApiError } from '../../lib/api';
-import { ROLE_HOME, type RegisterRole } from '../../types/api';
+import { resolvePostAuthPath, safeRedirectPath } from '../../lib/redirect';
+import type { RegisterRole } from '../../types/api';
 
 type FieldName = 'name' | 'email' | 'password' | 'password_confirmation' | 'role';
 
 export function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = (location.state as { from?: string } | null)?.from;
+  const hasRedirect = safeRedirectPath(redirectTo) !== null;
 
   const [role, setRole] = useState<RegisterRole>('student');
   const [name, setName] = useState('');
@@ -58,7 +62,7 @@ export function RegisterPage() {
         role,
       });
 
-      navigate(ROLE_HOME[user.role], { replace: true });
+      navigate(resolvePostAuthPath(user.role, redirectTo), { replace: true });
     } catch (error) {
       if (error instanceof ApiError) {
         setFormError(error.message);
@@ -87,6 +91,12 @@ export function RegisterPage() {
           Pendaftaran publik hanya untuk Student dan Company. Akun Admin dibuat oleh
           administrator sistem.
         </p>
+
+        {hasRedirect && (
+          <div className="mt-4 rounded-lg border border-[#678983]/40 bg-[#F0E9D2]/50 p-3 text-xs text-[#181D31]">
+            Anda akan diarahkan kembali ke lowongan yang Anda tuju setelah pendaftaran berhasil.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           <fieldset>
@@ -266,7 +276,11 @@ export function RegisterPage() {
 
         <p className="mt-6 text-center text-xs text-[#59616B]">
           Sudah punya akun?{' '}
-          <Link to="/login" className="font-semibold text-[#4F6E68] hover:underline">
+          <Link
+            to="/login"
+            state={location.state}
+            className="font-semibold text-[#4F6E68] hover:underline"
+          >
             Login di sini
           </Link>
         </p>

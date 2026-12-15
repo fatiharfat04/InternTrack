@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthShell } from '../../components/ui/PageLoader';
 import { useAuth } from '../../contexts/AuthContext';
 import { ApiError } from '../../lib/api';
-import { ROLE_HOME } from '../../types/api';
+import { resolvePostAuthPath, safeRedirectPath } from '../../lib/redirect';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -18,6 +18,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const redirectTo = (location.state as { from?: string } | null)?.from;
+  const hasRedirect = safeRedirectPath(redirectTo) !== null;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,12 +37,8 @@ export function LoginPage() {
 
     try {
       const user = await login({ email: email.trim(), password });
-      const destination =
-        redirectTo && redirectTo !== '/login' && redirectTo !== '/register'
-          ? redirectTo
-          : ROLE_HOME[user.role];
 
-      navigate(destination, { replace: true });
+      navigate(resolvePostAuthPath(user.role, redirectTo), { replace: true });
     } catch (error) {
       setFieldErrors({});
 
@@ -72,7 +69,7 @@ export function LoginPage() {
           Gunakan akun Student, Company, atau Administrator terdaftar Anda.
         </p>
 
-        {redirectTo && redirectTo !== '/login' && redirectTo !== '/register' && (
+        {hasRedirect && (
           <div className="mt-4 rounded-lg border border-[#678983]/40 bg-[#F0E9D2]/50 p-3 text-xs text-[#181D31]">
             Anda akan diarahkan kembali ke halaman yang Anda tuju setelah masuk.
           </div>
@@ -160,7 +157,11 @@ export function LoginPage() {
 
         <p className="mt-6 text-center text-xs text-[#59616B]">
           Belum memiliki akun?{' '}
-          <Link to="/register" className="font-semibold text-[#4F6E68] hover:underline">
+          <Link
+            to="/register"
+            state={location.state}
+            className="font-semibold text-[#4F6E68] hover:underline"
+          >
             Daftar sebagai Student atau Company
           </Link>
         </p>

@@ -216,4 +216,148 @@ describe('api client', () => {
     expect(company.status).toBe('pending');
     expect(company.submitted_at).toBe('2026-12-15T03:00:00.000000Z');
   });
+
+  it('jobs.list menyusun query pencarian, filter, dan halaman', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        data: [
+          {
+            id: 1,
+            title: 'Magang Backend Developer',
+            description: 'Membangun API.',
+            requirements: null,
+            location: 'Bandung',
+            quota: 2,
+            duration_months: 6,
+            deadline: '2027-01-31',
+            status: 'published',
+            category: { id: 1, name: 'Teknologi Informasi' },
+            company: { id: 5, name: 'PT Maju Bersama' },
+          },
+        ],
+        meta: {
+          current_page: 2,
+          last_page: 3,
+          per_page: 10,
+          total: 21,
+          from: 11,
+          to: 20,
+        },
+      })
+    );
+
+    const result = await api.jobs.list({
+      q: ' backend ',
+      category_id: 1,
+      location: 'Bandung',
+      page: 2,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/jobs?q=backend&category_id=1&location=Bandung&page=2'
+    );
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].company.name).toBe('PT Maju Bersama');
+    expect(result.meta.current_page).toBe(2);
+    expect(result.meta.last_page).toBe(3);
+    expect(result.meta.total).toBe(21);
+
+    const options = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(options.method).toBe('GET');
+    expect(options.credentials).toBe('include');
+  });
+
+  it('jobs.list tanpa filter memanggil /api/jobs tanpa query string', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        data: [],
+        meta: { current_page: 1, last_page: 1, per_page: 10, total: 0, from: null, to: null },
+      })
+    );
+
+    const result = await api.jobs.list({ q: '   ', location: '' });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/jobs');
+    expect(result.items).toEqual([]);
+  });
+
+  it('categories.list dan jobs.get membuka data publik tanpa CSRF', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [{ id: 1, name: 'Teknologi Informasi', slug: 'teknologi-informasi' }],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            id: 7,
+            title: 'Magang UI/UX',
+            description: 'Desain antarmuka.',
+            requirements: 'Portofolio.',
+            location: 'DKI Jakarta',
+            quota: 1,
+            duration_months: 3,
+            deadline: '2027-02-28',
+            status: 'published',
+            category: { id: 2, name: 'Desain' },
+            company: { id: 8, name: 'Studio Kreatif' },
+          },
+        })
+      );
+
+    const categories = await api.categories.list();
+    const job = await api.jobs.get(7);
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/categories');
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/jobs/7');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(categories[0].slug).toBe('teknologi-informasi');
+    expect(job.title).toBe('Magang UI/UX');
+  });
+
+  it('jobs.apply meminta CSRF lalu mengirim multipart FormData tanpa Content-Type JSON', async () => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(201, {
+          data: {
+            id: 10,
+            job: {
+              id: 5,
+              title: 'Magang Backend Developer',
+              description: 'Membangun API.',
+              requirements: null,
+              location: 'Bandung',
+              quota: 2,
+              duration_months: 6,
+              deadline: '2027-01-31',
+              status: 'published',
+              category: { id: 1, name: 'Teknologi Informasi' },
+              company: { id: 5, name: 'PT Maju Bersama' },
+            },
+            status: 'submitted',
+            applied_at: '2026-12-15T04:00:00.000000Z',
+          },
+        })
+      );
+
+    const file = new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' });
+    const application = await api.jobs.apply(5, file);
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/sanctum/csrf-cookie');
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/jobs/5/applications');
+
+    const options = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(options.method).toBe('POST');
+    expect(options.body).toBeInstanceOf(FormData);
+    expect((options.body as FormData).get('cv')).toBe(file);
+
+    const headers = options.headers as Record<string, string>;
+    expect(headers['Content-Type']).toBeUndefined();
+    expect(headers.Accept).toBe('application/json');
+
+    expect(application.id).toBe(10);
+    expect(application.status).toBe('submitted');
+  });
 });

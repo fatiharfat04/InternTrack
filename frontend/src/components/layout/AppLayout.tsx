@@ -9,28 +9,33 @@ interface AppLayoutProps {
 }
 
 /**
- * Kerangka halaman untuk pengguna yang sudah login (header, navigasi, footer).
- * Navigasi fitur lengkap ditambahkan pada fase berikutnya.
+ * Kerangka halaman dengan navbar sesuai aktor (Tabel 9 SRS): tamu melihat
+ * menu Lowongan serta tombol Login/Register, pengguna login melihat menu
+ * sesuai role dan tombol Logout.
  */
 export function AppLayout({ children }: AppLayoutProps) {
-  const { user, logout } = useAuth();
+  const { user, status, logout } = useAuth();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
 
-  if (user === null) return null;
+  const home = user === null ? '/' : ROLE_HOME[user.role];
 
-  const home = ROLE_HOME[user.role];
-
-  const navItems: Array<{ to: string; label: string; end: boolean }> = [
-    { to: home, label: 'Beranda', end: true },
-    ...(user.role === 'student'
-      ? [{ to: '/student/education', label: 'Profil Pendidikan', end: false }]
-      : []),
-    ...(user.role === 'company'
-      ? [{ to: '/company/profile', label: 'Profil Perusahaan', end: false }]
-      : []),
-    { to: '/account', label: 'Akun', end: false },
-  ];
+  const navItems: Array<{ to: string; label: string; end: boolean }> =
+    user === null
+      ? [{ to: '/', label: 'Lowongan', end: true }]
+      : [
+          { to: home, label: 'Beranda', end: true },
+          ...(user.role === 'student'
+            ? [
+                { to: '/', label: 'Lowongan', end: true },
+                { to: '/student/education', label: 'Profil Pendidikan', end: false },
+              ]
+            : []),
+          ...(user.role === 'company'
+            ? [{ to: '/company/profile', label: 'Profil Perusahaan', end: false }]
+            : []),
+          { to: '/account', label: 'Akun', end: false },
+        ];
 
   const handleLogout = async () => {
     setLoggingOut(true);
@@ -57,7 +62,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-1">
               {navItems.map((item) => (
                 <NavLink
-                  key={item.to}
+                  key={`${item.to}-${item.label}`}
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
@@ -74,26 +79,45 @@ export function AppLayout({ children }: AppLayoutProps) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold text-[#181D31]">{user.name}</p>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[#59616B]">
-                {ROLE_LABEL[user.role]}
-              </p>
+          {user !== null ? (
+            <div className="flex items-center gap-3">
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-semibold text-[#181D31]">{user.name}</p>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-[#59616B]">
+                  {ROLE_LABEL[user.role]}
+                </p>
+              </div>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#678983]/15 text-[#4F6E68]">
+                <UserRound className="h-4.5 w-4.5" aria-hidden="true" />
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loggingOut}
+                className="flex items-center gap-1.5 rounded-lg border border-[#D8D0BB] bg-white px-3 py-2 text-xs font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                {loggingOut ? 'Keluar…' : 'Keluar'}
+              </button>
             </div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#678983]/15 text-[#4F6E68]">
-              <UserRound className="h-4.5 w-4.5" aria-hidden="true" />
-            </span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={loggingOut}
-              className="flex items-center gap-1.5 rounded-lg border border-[#D8D0BB] bg-white px-3 py-2 text-xs font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              {loggingOut ? 'Keluar…' : 'Keluar'}
-            </button>
-          </div>
+          ) : status === 'ready' ? (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className="rounded-lg border border-[#D8D0BB] bg-white px-4 py-2 text-sm font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50"
+              >
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+              >
+                Register
+              </Link>
+            </div>
+          ) : (
+            <span className="h-9 w-24" aria-hidden="true" />
+          )}
         </div>
       </header>
 

@@ -1,27 +1,17 @@
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { GuestOnlyRoute, ProtectedRoute } from './components/RouteGuards';
-import { FullPageLoader } from './components/ui/PageLoader';
-import { useAuth } from './contexts/AuthContext';
 import { AccountProfilePage } from './pages/account/AccountProfilePage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { CompanyProfilePage } from './pages/company/CompanyProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NotFoundPage } from './pages/errors/ForbiddenPage';
+import { JobDetailPage } from './pages/jobs/JobDetailPage';
+import { JobListPage } from './pages/jobs/JobListPage';
 import { StudentEducationPage } from './pages/student/StudentEducationPage';
-import { ROLE_HOME, type UserRole } from './types/api';
-
-function HomeRedirect() {
-  const { user, status } = useAuth();
-
-  if (status === 'loading') {
-    return <FullPageLoader label="Memuat InternTrack…" />;
-  }
-
-  return <Navigate to={user ? ROLE_HOME[user.role] : '/login'} replace />;
-}
+import type { UserRole } from './types/api';
 
 function ProtectedLayout({ children, roles }: { children: ReactNode; roles?: UserRole[] }) {
   return (
@@ -34,7 +24,22 @@ function ProtectedLayout({ children, roles }: { children: ReactNode; roles?: Use
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomeRedirect />} />
+      <Route
+        path="/"
+        element={
+          <AppLayout>
+            <JobListPage />
+          </AppLayout>
+        }
+      />
+      <Route
+        path="/jobs/:id"
+        element={
+          <AppLayout>
+            <JobDetailPage />
+          </AppLayout>
+        }
+      />
 
       <Route
         path="/login"

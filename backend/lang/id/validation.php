@@ -144,6 +144,8 @@ return [
         'website' => 'situs web',
         'address' => 'alamat',
         'company_name' => 'nama perusahaan',
+        'q' => 'kata kunci',
+        'page' => 'halaman',
     ],
 
 ];
