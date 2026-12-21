@@ -6,8 +6,9 @@ use App\Models\Application;
 use App\Models\User;
 
 /**
- * BR-08: Student hanya dapat melihat dan membatalkan lamaran miliknya sendiri.
- * Akses ke lamaran Student lain diperlakukan sebagai tidak ditemukan (D-03).
+ * BR-07/BR-08: akses lamaran dibatasi pada Student pemilik lamaran atau
+ * Company pemilik lowongan. Akses di luar kepemilikan diperlakukan sebagai
+ * tidak ditemukan (D-03).
  */
 class ApplicationPolicy
 {
@@ -20,5 +21,16 @@ class ApplicationPolicy
     public function withdraw(User $user, Application $application): bool
     {
         return $this->viewAsStudent($user, $application);
+    }
+
+    public function viewAsCompany(User $user, Application $application): bool
+    {
+        return $user->isCompany()
+            && $application->job()
+                ->whereHas(
+                    'company',
+                    fn ($query) => $query->where('user_id', $user->id)
+                )
+                ->exists();
     }
 }

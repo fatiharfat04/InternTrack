@@ -5,6 +5,9 @@ import { GuestOnlyRoute, ProtectedRoute } from './components/RouteGuards';
 import { AccountProfilePage } from './pages/account/AccountProfilePage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
+import { CompanyApplicantDetailPage } from './pages/company/CompanyApplicantDetailPage';
+import { CompanyApplicantJobsPage } from './pages/company/CompanyApplicantJobsPage';
+import { CompanyApplicantsPage } from './pages/company/CompanyApplicantsPage';
 import { CompanyJobFormPage } from './pages/company/CompanyJobFormPage';
 import { CompanyJobsPage } from './pages/company/CompanyJobsPage';
 import { CompanyProfilePage } from './pages/company/CompanyProfilePage';
@@ -140,6 +143,30 @@ export default function App() {
         element={
           <ProtectedLayout roles={['company']}>
             <CompanyJobFormPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/company/applicants"
+        element={
+          <ProtectedLayout roles={['company']}>
+            <CompanyApplicantJobsPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/company/jobs/:jobId/applicants"
+        element={
+          <ProtectedLayout roles={['company']}>
+            <CompanyApplicantsPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/company/applicants/:id"
+        element={
+          <ProtectedLayout roles={['company']}>
+            <CompanyApplicantDetailPage />
           </ProtectedLayout>
         }
       />

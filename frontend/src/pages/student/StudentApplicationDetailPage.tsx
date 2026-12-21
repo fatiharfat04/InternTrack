@@ -16,28 +16,20 @@ import { Link, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { PageLoader } from '../../components/ui/PageLoader';
 import { ApiError, api } from '../../lib/api';
-import { APPLICATION_STATUS_BADGE_CLASS } from '../../lib/applicationStatus';
+import {
+  APPLICATION_STATUS_BADGE_CLASS,
+  applicationHistoryTitle,
+} from '../../lib/applicationStatus';
 import { formatDate, formatDateTime } from '../../lib/format';
 import {
   APPLICATION_STATUS_LABEL,
   isFinalApplicationStatus,
   type ApplicationDetail,
-  type ApplicationStatusHistory,
 } from '../../types/api';
 
 interface LoadError {
   status?: number;
   message: string;
-}
-
-function historyTitle(history: ApplicationStatusHistory): string {
-  const nextLabel = APPLICATION_STATUS_LABEL[history.new_status];
-
-  if (history.old_status === null) {
-    return `Lamaran dikirim (${nextLabel})`;
-  }
-
-  return `${APPLICATION_STATUS_LABEL[history.old_status]} → ${nextLabel}`;
 }
 
 /**
@@ -279,7 +271,9 @@ export function StudentApplicationDetailPage() {
                   {!isLast && <span className="mt-1 w-px flex-1 bg-[#D8D0BB]" aria-hidden="true" />}
                 </div>
                 <div className="pb-1">
-                  <p className="text-sm font-semibold text-[#181D31]">{historyTitle(history)}</p>
+                  <p className="text-sm font-semibold text-[#181D31]">
+                    {applicationHistoryTitle(history)}
+                  </p>
                   <p className="mt-1 text-xs text-[#59616B]">
                     <time dateTime={history.changed_at}>{formatDateTime(history.changed_at)}</time>
                   </p>

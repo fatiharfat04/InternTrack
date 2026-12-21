@@ -6,6 +6,7 @@ import {
   GraduationCap,
   ShieldCheck,
   UserRound,
+  Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -159,6 +160,24 @@ export function DashboardPage() {
                 className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
               >
                 Kelola Lowongan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Pelamar</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Tinjau profil pendidikan dan CV pelamar, perbarui status seleksi, serta jadwalkan
+                wawancara untuk lamaran berstatus Shortlisted atau Interview.
+              </p>
+              <Link
+                to="/company/applicants"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Kelola Pelamar
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </section>

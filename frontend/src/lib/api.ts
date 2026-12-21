@@ -1,13 +1,18 @@
 import type {
   AccountPayload,
+  Applicant,
   Application,
   ApplicationDetail,
+  ApplicationStatus,
   Category,
+  CompanyApplicantFilters,
+  CompanyApplicationDetail,
   CompanyJobFilters,
   CompanyProfile,
   CompanyProfilePayload,
   FieldErrors,
   Interview,
+  InterviewPayload,
   Job,
   JobFilters,
   JobPayload,
@@ -332,5 +337,57 @@ export const api = {
   studentInterviews: {
     list: async (): Promise<Interview[]> =>
       unwrap<Interview[]>(await request('/student/interviews')),
+  },
+
+  /** FR-17, FR-18 / UI-12: daftar dan detail pelamar pada lowongan Company. */
+  companyApplicants: {
+    list: async (
+      jobId: number | string,
+      filters: CompanyApplicantFilters = {}
+    ): Promise<Paginated<Applicant>> => {
+      const path = withQuery(`/company/jobs/${jobId}/applications`, {
+        status: filters.status,
+        page: filters.page,
+      });
+
+      return unwrapPaginated<Applicant>(await request(path));
+    },
+    get: async (applicationId: number | string): Promise<CompanyApplicationDetail> =>
+      unwrap<CompanyApplicationDetail>(await request(`/company/applications/${applicationId}`)),
+    /** FR-19 / UI-13: ubah status seleksi (STS-01). */
+    updateStatus: async (
+      applicationId: number | string,
+      status: ApplicationStatus
+    ): Promise<Application> =>
+      unwrap<Application>(
+        await request(`/company/applications/${applicationId}/status`, {
+          method: 'PATCH',
+          body: { status },
+        })
+      ),
+    /** FR-18 / APP-05: URL unduhan CV privat (cookie sesi ikut terkirim). */
+    cvUrl: (applicationId: number | string): string =>
+      `${API_BASE}/applications/${applicationId}/cv`,
+  },
+
+  /** FR-20 / UI-13: penjadwalan wawancara oleh Company (INT-02, INT-03). */
+  companyInterviews: {
+    create: async (
+      applicationId: number | string,
+      payload: InterviewPayload
+    ): Promise<Interview> =>
+      unwrap<Interview>(
+        await request(`/company/applications/${applicationId}/interviews`, {
+          method: 'POST',
+          body: payload,
+        })
+      ),
+    update: async (interviewId: number | string, payload: InterviewPayload): Promise<Interview> =>
+      unwrap<Interview>(
+        await request(`/company/interviews/${interviewId}`, {
+          method: 'PUT',
+          body: payload,
+        })
+      ),
   },
 };

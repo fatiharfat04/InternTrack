@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ApplicationController;
+use App\Http\Controllers\Api\ApplicationCvController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CompanyApplicantController;
+use App\Http\Controllers\Api\CompanyInterviewController;
 use App\Http\Controllers\Api\CompanyJobController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\CompanyVerificationController;
@@ -38,6 +41,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 
     Route::patch('/account', [AccountController::class, 'update']);
     Route::put('/account/password', [AccountController::class, 'password']);
+
+    // FR-18 / APP-05: unduhan CV privat untuk Student pemilik lamaran atau
+    // Company pemilik lowongan; Admin ditolak 403 (NFR-23).
+    Route::get('/applications/{application}/cv', [ApplicationCvController::class, 'show']);
 });
 
 // FR-06 / UI-05: profil pendidikan Student (EDU-01, EDU-02).
@@ -57,6 +64,8 @@ Route::middleware(['auth:sanctum', 'active', 'role:student'])->group(function ()
 
 // FR-14 / UI-10: profil perusahaan dan pengajuan verifikasi (CMP-01, CMP-02, VER-01).
 // FR-15–FR-16 / UI-11: manajemen lowongan milik Company (CJOB-01…CJOB-07).
+// FR-17–FR-20 / UI-12, UI-13: pelamar, status seleksi, dan jadwal wawancara
+// pada lowongan milik Company (APL-01, APL-02, STS-01, INT-02, INT-03).
 Route::middleware(['auth:sanctum', 'active', 'role:company'])->group(function (): void {
     Route::get('/company/profile', [CompanyProfileController::class, 'show']);
     Route::put('/company/profile', [CompanyProfileController::class, 'update']);
@@ -69,4 +78,10 @@ Route::middleware(['auth:sanctum', 'active', 'role:company'])->group(function ()
     Route::delete('/company/jobs/{job}', [CompanyJobController::class, 'destroy']);
     Route::post('/company/jobs/{job}/publish', [CompanyJobController::class, 'publish']);
     Route::post('/company/jobs/{job}/close', [CompanyJobController::class, 'close']);
+
+    Route::get('/company/jobs/{job}/applications', [CompanyApplicantController::class, 'index']);
+    Route::get('/company/applications/{application}', [CompanyApplicantController::class, 'show']);
+    Route::patch('/company/applications/{application}/status', [CompanyApplicantController::class, 'updateStatus']);
+    Route::post('/company/applications/{application}/interviews', [CompanyInterviewController::class, 'store']);
+    Route::put('/company/interviews/{interview}', [CompanyInterviewController::class, 'update']);
 });

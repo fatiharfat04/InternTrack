@@ -25,13 +25,13 @@ Backend harus berjalan di `http://localhost:8000` (`php artisan serve`).
 
 | Folder | Isi |
 |---|---|
-| `lib/` | client HTTP (`api.ts`), penanganan CSRF & `ApiError`, format tanggal (`format.ts`), pengalihan pasca-login (`redirect.ts`), warna badge status lamaran (`applicationStatus.ts`) |
+| `lib/` | client HTTP (`api.ts`), penanganan CSRF & `ApiError`, format tanggal & konversi WIB/UTC (`format.ts`), pengalihan pasca-login (`redirect.ts`), warna badge status lamaran & matriks transisi Company (`applicationStatus.ts`) |
 | `contexts/` | `AuthContext` (sesi, login, register, akun) |
 | `components/` | layout, route guard, komponen UI (termasuk dialog ajakan Login/Register `GuestApplyPrompt`) |
 | `pages/auth/` | UI-01 Register, UI-02 Login |
 | `pages/account/` | UI-04 Profil Akun & kata sandi |
 | `pages/student/` | UI-05 Profil Pendidikan, UI-08 Lamaran Saya (daftar, detail/timeline, pembatalan), UI-09 Jadwal Wawancara |
-| `pages/company/` | UI-10 Profil Perusahaan & verifikasi, UI-11 daftar/formulir lowongan Company |
+| `pages/company/` | UI-10 Profil Perusahaan & verifikasi, UI-11 daftar/formulir lowongan Company, UI-12 daftar & detail pelamar (profil pendidikan, CV privat, riwayat status), UI-13 perubahan status seleksi & penjadwalan wawancara |
 | `pages/jobs/` | UI-06 Daftar Lowongan Publik (`/`), UI-07 Detail Lowongan & Formulir Lamaran (`/jobs/:id`) |
 | `pages/dashboard/` | beranda sementara per role |
 | `pages/errors/` | 403 (UI-19) dan 404 |

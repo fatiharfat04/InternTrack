@@ -268,3 +268,45 @@ export interface Interview {
 export interface StudentApplicationFilters {
   page?: number;
 }
+
+/* -------------------------------------------------------------------------- */
+/* FR-17–FR-20 — Manajemen pelamar Company (APL-01, APL-02, STS-01, INT-02/03) */
+/* -------------------------------------------------------------------------- */
+
+/** Ringkasan pelamar pada daftar pelamar sebuah lowongan (APL-01). */
+export interface Applicant {
+  id: number;
+  status: ApplicationStatus;
+  applied_at: string;
+  applicant: {
+    name: string;
+    education_level: EducationLevel | null;
+    education_status: EducationStatus | null;
+    institution: string | null;
+    major: string | null;
+  };
+}
+
+/** Profil pendidikan pelamar untuk Company (APL-02). */
+export interface ApplicantProfile extends StudentProfile {
+  name: string;
+}
+
+/** Bentuk `data:Application+profile+histories+interviews` dari APL-02. */
+export interface CompanyApplicationDetail extends Application {
+  profile: ApplicantProfile;
+  histories: ApplicationStatusHistory[];
+  interviews: Interview[];
+}
+
+export interface CompanyApplicantFilters {
+  status?: ApplicationStatus;
+  page?: number;
+}
+
+/** Payload INT-02/INT-03; `scheduled_at` dikirim sebagai ISO-8601 UTC. */
+export interface InterviewPayload {
+  scheduled_at: string;
+  location: string;
+  notes: string | null;
+}

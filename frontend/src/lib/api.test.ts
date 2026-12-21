@@ -360,4 +360,193 @@ describe('api client', () => {
     expect(application.id).toBe(10);
     expect(application.status).toBe('submitted');
   });
+
+  it('companyApplicants.list menyusun query status dan halaman', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        data: [
+          {
+            id: 11,
+            status: 'shortlisted',
+            applied_at: '2026-12-15T04:00:00.000000Z',
+            applicant: {
+              name: 'Budi Santoso',
+              education_level: 'sarjana',
+              education_status: 'studying',
+              institution: 'Universitas Indonesia',
+              major: 'Teknik Informatika',
+            },
+          },
+        ],
+        meta: {
+          current_page: 2,
+          last_page: 3,
+          per_page: 10,
+          total: 21,
+          from: 11,
+          to: 20,
+        },
+      })
+    );
+
+    const result = await api.companyApplicants.list(5, {
+      status: 'shortlisted',
+      page: 2,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/company/jobs/5/applications?status=shortlisted&page=2'
+    );
+    expect(result.items[0].applicant.name).toBe('Budi Santoso');
+    expect(result.meta.total).toBe(21);
+  });
+
+  it('companyApplicants.get, updateStatus, dan cvUrl memakai rute APL-02, STS-01, APP-05', async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            id: 11,
+            job: {
+              id: 5,
+              title: 'Magang Backend Developer',
+              description: 'Membangun API.',
+              requirements: null,
+              location: 'Bandung',
+              quota: 2,
+              duration_months: 6,
+              deadline: '2027-01-31',
+              status: 'published',
+              category: { id: 1, name: 'Teknologi Informasi' },
+              company: { id: 5, name: 'PT Maju Bersama' },
+            },
+            status: 'submitted',
+            applied_at: '2026-12-15T04:00:00.000000Z',
+            profile: {
+              name: 'Budi Santoso',
+              education_level: 'sarjana',
+              education_status: 'studying',
+              institution: 'Universitas Indonesia',
+              major: 'Teknik Informatika',
+              student_number: '2106123456',
+              current_term: 4,
+              graduation_year: null,
+              grade_average: 3.75,
+              phone: null,
+            },
+            histories: [
+              {
+                id: 1,
+                old_status: null,
+                new_status: 'submitted',
+                changed_at: '2026-12-15T04:00:00.000000Z',
+                note: null,
+              },
+            ],
+            interviews: [],
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            id: 11,
+            job: {
+              id: 5,
+              title: 'Magang Backend Developer',
+              description: 'Membangun API.',
+              requirements: null,
+              location: 'Bandung',
+              quota: 2,
+              duration_months: 6,
+              deadline: '2027-01-31',
+              status: 'published',
+              category: { id: 1, name: 'Teknologi Informasi' },
+              company: { id: 5, name: 'PT Maju Bersama' },
+            },
+            status: 'reviewing',
+            applied_at: '2026-12-15T04:00:00.000000Z',
+          },
+        })
+      );
+
+    const detail = await api.companyApplicants.get(11);
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/company/applications/11');
+    expect(detail.profile.name).toBe('Budi Santoso');
+    expect(detail.histories).toHaveLength(1);
+
+    const updated = await api.companyApplicants.updateStatus(11, 'reviewing');
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/company/applications/11/status');
+    const options = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(options.method).toBe('PATCH');
+    expect(JSON.parse(options.body as string)).toEqual({ status: 'reviewing' });
+    expect(updated.status).toBe('reviewing');
+
+    expect(api.companyApplicants.cvUrl(11)).toBe('/api/applications/11/cv');
+  });
+
+  it('companyInterviews.create dan update mengirim payload wawancara', async () => {
+    const interview = {
+      id: 21,
+      scheduled_at: '2026-12-25T03:00:00.000000Z',
+      location: 'Kantor Pusat — Ruang Rapat 1',
+      notes: 'Bawa portofolio.',
+      application: {
+        id: 11,
+        job: {
+          id: 5,
+          title: 'Magang Backend Developer',
+          description: 'Membangun API.',
+          requirements: null,
+          location: 'Bandung',
+          quota: 2,
+          duration_months: 6,
+          deadline: '2027-01-31',
+          status: 'published',
+          category: { id: 1, name: 'Teknologi Informasi' },
+          company: { id: 5, name: 'PT Maju Bersama' },
+        },
+        status: 'interview',
+        applied_at: '2026-12-15T04:00:00.000000Z',
+      },
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(jsonResponse(201, { data: interview }))
+      .mockResolvedValueOnce(jsonResponse(200, { data: { ...interview, location: 'Ruang Rapat 2' } }));
+
+    const created = await api.companyInterviews.create(11, {
+      scheduled_at: '2026-12-25T03:00:00.000Z',
+      location: 'Kantor Pusat — Ruang Rapat 1',
+      notes: 'Bawa portofolio.',
+    });
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/company/applications/11/interviews');
+    const createOptions = fetchMock.mock.calls[1][1] as RequestInit;
+    expect(createOptions.method).toBe('POST');
+    expect(JSON.parse(createOptions.body as string)).toEqual({
+      scheduled_at: '2026-12-25T03:00:00.000Z',
+      location: 'Kantor Pusat — Ruang Rapat 1',
+      notes: 'Bawa portofolio.',
+    });
+    expect(created.id).toBe(21);
+
+    const updated = await api.companyInterviews.update(21, {
+      scheduled_at: '2026-12-25T03:00:00.000Z',
+      location: 'Ruang Rapat 2',
+      notes: null,
+    });
+
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/company/interviews/21');
+    const updateOptions = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(updateOptions.method).toBe('PUT');
+    expect(JSON.parse(updateOptions.body as string)).toEqual({
+      scheduled_at: '2026-12-25T03:00:00.000Z',
+      location: 'Ruang Rapat 2',
+      notes: null,
+    });
+    expect(updated.location).toBe('Ruang Rapat 2');
+  });
 });

@@ -375,6 +375,14 @@ export function CompanyJobsPage() {
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D8D0BB] pt-4">
                     <Link
+                      to={`/company/jobs/${job.id}/applicants`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                    >
+                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                      Pelamar
+                    </Link>
+
+                    <Link
                       to={`/company/jobs/${job.id}/edit`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D0BB] bg-white px-3.5 py-2 text-xs font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50"
                     >
