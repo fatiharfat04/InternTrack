@@ -98,18 +98,19 @@ tanpa konfigurasi CORS lintas origin.
 - `docs/PHASE-4-AUTH.md` — autentikasi, sesi, dan profil akun
 - `docs/PHASE-5-PROFILE.md` — profil pendidikan Student & profil/verifikasi perusahaan
 - `docs/PHASE-6-JOBS.md` — lowongan publik, kategori, dan pengajuan lamaran
+- `docs/PHASE-7-JOBS.md` — manajemen lowongan Company & penutupan otomatis
 - `docs/DATABASE.md` — referensi skema & kamus data
 - `docs/TESTING-REPORT.md` — hasil pengujian (diisi pada fase pengujian)
 
 ## Status pengembangan
 
-Fase 0–6 selesai: audit, arsitektur, setup, skema basis data 9 tabel,
+Fase 0–7 selesai: audit, arsitektur, setup, skema basis data 9 tabel,
 autentikasi & akun (UI-01, UI-02, UI-04), profil pendidikan Student (UI-05),
-profil/verifikasi perusahaan (UI-10), serta lowongan publik dan pengajuan
-lamaran Student (UI-06, UI-07, UI-21).
+profil/verifikasi perusahaan (UI-10), lowongan publik dan pengajuan lamaran
+Student (UI-06, UI-07, UI-21), serta manajemen lowongan Company (UI-11).
 
-Modul manajemen lowongan/perusahaan, pengelolaan lamaran & wawancara,
-notifikasi, statistik, dan pengelolaan Admin dikerjakan pada fase berikutnya.
+Modul pengelolaan lamaran & wawancara, notifikasi, statistik, dan pengelolaan
+Admin dikerjakan pada fase berikutnya.
 
 Akun Admin awal dibuat oleh `AdminSeeder` dengan kredensial dari `.env`
 (`ADMIN_EMAIL`/`ADMIN_PASSWORD`; default pengembangan

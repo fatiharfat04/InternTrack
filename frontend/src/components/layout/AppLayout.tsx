@@ -32,7 +32,10 @@ export function AppLayout({ children }: AppLayoutProps) {
               ]
             : []),
           ...(user.role === 'company'
-            ? [{ to: '/company/profile', label: 'Profil Perusahaan', end: false }]
+            ? [
+                { to: '/company/jobs', label: 'Lowongan Saya', end: false },
+                { to: '/company/profile', label: 'Profil Perusahaan', end: false },
+              ]
             : []),
           { to: '/account', label: 'Akun', end: false },
         ];

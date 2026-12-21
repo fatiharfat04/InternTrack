@@ -2,11 +2,13 @@ import type {
   AccountPayload,
   Application,
   Category,
+  CompanyJobFilters,
   CompanyProfile,
   CompanyProfilePayload,
   FieldErrors,
   Job,
   JobFilters,
+  JobPayload,
   LoginPayload,
   Paginated,
   PaginationMeta,
@@ -282,5 +284,29 @@ export const api = {
         await request(`/jobs/${id}/applications`, { method: 'POST', body: form })
       );
     },
+  },
+
+  /** FR-15–FR-16 / UI-11: manajemen lowongan milik Company (CJOB-01…07). */
+  companyJobs: {
+    list: async (filters: CompanyJobFilters = {}): Promise<Paginated<Job>> => {
+      const path = withQuery('/company/jobs', {
+        status: filters.status,
+        page: filters.page,
+      });
+
+      return unwrapPaginated<Job>(await request(path));
+    },
+    get: async (id: number | string): Promise<Job> =>
+      unwrap<Job>(await request(`/company/jobs/${id}`)),
+    create: async (payload: JobPayload): Promise<Job> =>
+      unwrap<Job>(await request('/company/jobs', { method: 'POST', body: payload })),
+    update: async (id: number | string, payload: JobPayload): Promise<Job> =>
+      unwrap<Job>(await request(`/company/jobs/${id}`, { method: 'PUT', body: payload })),
+    remove: (id: number | string): Promise<void> =>
+      request<void>(`/company/jobs/${id}`, { method: 'DELETE' }),
+    publish: async (id: number | string): Promise<Job> =>
+      unwrap<Job>(await request(`/company/jobs/${id}/publish`, { method: 'POST' })),
+    close: async (id: number | string): Promise<Job> =>
+      unwrap<Job>(await request(`/company/jobs/${id}/close`, { method: 'POST' })),
   },
 };

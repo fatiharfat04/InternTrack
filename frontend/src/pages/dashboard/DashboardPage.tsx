@@ -87,23 +87,43 @@ export function DashboardPage() {
         )}
 
         {user.role === 'company' && (
-          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
-            <div className="flex items-center gap-2 text-[#4F6E68]">
-              <Building2 className="h-4 w-4" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-[#181D31]">Profil Perusahaan</h2>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
-              Lengkapi nama, deskripsi, dan alamat perusahaan, lalu ajukan verifikasi. Perusahaan
-              berstatus Approved dapat mempublikasikan lowongan.
-            </p>
-            <Link
-              to="/company/profile"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
-            >
-              Buka Profil Perusahaan
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </section>
+          <>
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Profil Perusahaan</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Lengkapi nama, deskripsi, dan alamat perusahaan, lalu ajukan verifikasi. Perusahaan
+                berstatus Approved dapat mempublikasikan lowongan.
+              </p>
+              <Link
+                to="/company/profile"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Buka Profil Perusahaan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Lowongan Saya</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Buat lowongan sebagai Draft, publikasikan setelah perusahaan terverifikasi, lalu
+                tutup atau hapus lowongan yang tidak lagi digunakan.
+              </p>
+              <Link
+                to="/company/jobs"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Kelola Lowongan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+          </>
         )}
 
         {user.role === 'admin' && (

@@ -31,7 +31,7 @@ Backend harus berjalan di `http://localhost:8000` (`php artisan serve`).
 | `pages/auth/` | UI-01 Register, UI-02 Login |
 | `pages/account/` | UI-04 Profil Akun & kata sandi |
 | `pages/student/` | UI-05 Profil Pendidikan |
-| `pages/company/` | UI-10 Profil Perusahaan & verifikasi |
+| `pages/company/` | UI-10 Profil Perusahaan & verifikasi, UI-11 daftar/formulir lowongan Company |
 | `pages/jobs/` | UI-06 Daftar Lowongan Publik (`/`), UI-07 Detail Lowongan & Formulir Lamaran (`/jobs/:id`) |
 | `pages/dashboard/` | beranda sementara per role |
 | `pages/errors/` | 403 (UI-19) dan 404 |

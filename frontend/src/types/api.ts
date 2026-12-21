@@ -140,6 +140,12 @@ export const COMPANY_STATUS_LABEL: Record<CompanyStatus, string> = {
 
 export type JobStatus = 'draft' | 'published' | 'closed';
 
+export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
+  draft: 'Draft',
+  published: 'Published',
+  closed: 'Closed',
+};
+
 export interface Category {
   id: number;
   name: string;
@@ -171,6 +177,23 @@ export interface JobFilters {
   q?: string;
   category_id?: number;
   location?: string;
+  page?: number;
+}
+
+/** Payload CJOB-02/CJOB-04 (POST/PUT /api/company/jobs). */
+export interface JobPayload {
+  title: string;
+  description: string;
+  requirements: string | null;
+  category_id: number;
+  location: string;
+  quota: number | null;
+  duration_months: number | null;
+  deadline: string;
+}
+
+export interface CompanyJobFilters {
+  status?: JobStatus;
   page?: number;
 }
 

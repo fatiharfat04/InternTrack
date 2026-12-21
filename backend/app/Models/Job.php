@@ -62,13 +62,20 @@ class Job extends Model
     }
 
     /**
+     * K-10/D-04: deadline sudah terlewati menurut tanggal Asia/Jakarta.
+     */
+    public function isDeadlinePassed(): bool
+    {
+        return $this->deadline->toDateString() < now('Asia/Jakarta')->toDateString();
+    }
+
+    /**
      * D-04/D-05: Published dan deadline belum lewat (s.d. 23:59 Asia/Jakarta).
      * DATE deadline dibandingkan dengan tanggal hari ini di zona Asia/Jakarta.
      */
     public function isOpenForApplications(): bool
     {
-        return $this->isPublished()
-            && $this->deadline->toDateString() >= now('Asia/Jakarta')->toDateString();
+        return $this->isPublished() && ! $this->isDeadlinePassed();
     }
 
     /**
