@@ -12,7 +12,10 @@ import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NotFoundPage } from './pages/errors/ForbiddenPage';
 import { JobDetailPage } from './pages/jobs/JobDetailPage';
 import { JobListPage } from './pages/jobs/JobListPage';
+import { StudentApplicationDetailPage } from './pages/student/StudentApplicationDetailPage';
+import { StudentApplicationsPage } from './pages/student/StudentApplicationsPage';
 import { StudentEducationPage } from './pages/student/StudentEducationPage';
+import { StudentInterviewsPage } from './pages/student/StudentInterviewsPage';
 import type { UserRole } from './types/api';
 
 function ProtectedLayout({ children, roles }: { children: ReactNode; roles?: UserRole[] }) {
@@ -73,6 +76,30 @@ export default function App() {
         element={
           <ProtectedLayout roles={['student']}>
             <StudentEducationPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/student/applications"
+        element={
+          <ProtectedLayout roles={['student']}>
+            <StudentApplicationsPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/student/applications/:id"
+        element={
+          <ProtectedLayout roles={['student']}>
+            <StudentApplicationDetailPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/student/interviews"
+        element={
+          <ProtectedLayout roles={['student']}>
+            <StudentInterviewsPage />
           </ProtectedLayout>
         }
       />

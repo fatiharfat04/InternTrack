@@ -1,11 +1,13 @@
 import type {
   AccountPayload,
   Application,
+  ApplicationDetail,
   Category,
   CompanyJobFilters,
   CompanyProfile,
   CompanyProfilePayload,
   FieldErrors,
+  Interview,
   Job,
   JobFilters,
   JobPayload,
@@ -14,6 +16,7 @@ import type {
   PaginationMeta,
   PasswordPayload,
   RegisterPayload,
+  StudentApplicationFilters,
   StudentProfile,
   StudentProfilePayload,
   StudentProfileResponse,
@@ -308,5 +311,26 @@ export const api = {
       unwrap<Job>(await request(`/company/jobs/${id}/publish`, { method: 'POST' })),
     close: async (id: number | string): Promise<Job> =>
       unwrap<Job>(await request(`/company/jobs/${id}/close`, { method: 'POST' })),
+  },
+
+  /** FR-11, FR-12, FR-27 / UI-08: riwayat, detail, dan pembatalan lamaran Student. */
+  studentApplications: {
+    list: async (filters: StudentApplicationFilters = {}): Promise<Paginated<Application>> => {
+      const path = withQuery('/student/applications', { page: filters.page });
+
+      return unwrapPaginated<Application>(await request(path));
+    },
+    get: async (id: number | string): Promise<ApplicationDetail> =>
+      unwrap<ApplicationDetail>(await request(`/student/applications/${id}`)),
+    withdraw: async (id: number | string): Promise<Application> =>
+      unwrap<Application>(
+        await request(`/student/applications/${id}/withdraw`, { method: 'POST' })
+      ),
+  },
+
+  /** FR-13 / UI-09: jadwal wawancara milik Student (INT-01). */
+  studentInterviews: {
+    list: async (): Promise<Interview[]> =>
+      unwrap<Interview[]>(await request('/student/interviews')),
   },
 };

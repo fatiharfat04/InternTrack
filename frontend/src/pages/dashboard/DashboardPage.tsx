@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Building2,
+  CalendarClock,
   FileText,
   GraduationCap,
   ShieldCheck,
@@ -67,23 +68,61 @@ export function DashboardPage() {
         </section>
 
         {user.role === 'student' && (
-          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
-            <div className="flex items-center gap-2 text-[#4F6E68]">
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-[#181D31]">Profil Pendidikan</h2>
-            </div>
-            <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
-              Lengkapi jenjang, status, institusi, jurusan, serta kelas atau semester berjalan
-              (atau tahun lulus). Profil yang lengkap menjadi syarat sebelum mengirim lamaran.
-            </p>
-            <Link
-              to="/student/education"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
-            >
-              Buka Profil Pendidikan
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </section>
+          <>
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Profil Pendidikan</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Lengkapi jenjang, status, institusi, jurusan, serta kelas atau semester berjalan
+                (atau tahun lulus). Profil yang lengkap menjadi syarat sebelum mengirim lamaran.
+              </p>
+              <Link
+                to="/student/education"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Buka Profil Pendidikan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Lamaran Saya</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Lihat riwayat lamaran, pantau timeline perubahan status, dan batalkan lamaran yang
+                belum berstatus akhir.
+              </p>
+              <Link
+                to="/student/applications"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Lihat Lamaran Saya
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Jadwal Wawancara</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Periksa waktu, lokasi atau tautan, dan catatan wawancara yang dijadwalkan
+                perusahaan untuk lamaran Anda.
+              </p>
+              <Link
+                to="/student/interviews"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+              >
+                Lihat Jadwal Wawancara
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+          </>
         )}
 
         {user.role === 'company' && (

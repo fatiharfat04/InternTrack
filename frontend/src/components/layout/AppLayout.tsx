@@ -28,6 +28,8 @@ export function AppLayout({ children }: AppLayoutProps) {
           ...(user.role === 'student'
             ? [
                 { to: '/', label: 'Lowongan', end: true },
+                { to: '/student/applications', label: 'Lamaran Saya', end: false },
+                { to: '/student/interviews', label: 'Jadwal Wawancara', end: false },
                 { to: '/student/education', label: 'Profil Pendidikan', end: false },
               ]
             : []),

@@ -236,3 +236,35 @@ export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
   rejected: 'Rejected',
   withdrawn: 'Withdrawn',
 };
+
+/** Status akhir tidak dapat diubah lagi (K-07, K-03). */
+export function isFinalApplicationStatus(status: ApplicationStatus): boolean {
+  return status === 'accepted' || status === 'rejected' || status === 'withdrawn';
+}
+
+/** Satu baris timeline riwayat status lamaran (APP-03, FR-12, D-08). */
+export interface ApplicationStatusHistory {
+  id: number;
+  old_status: ApplicationStatus | null;
+  new_status: ApplicationStatus;
+  changed_at: string;
+  note: string | null;
+}
+
+/** Bentuk `data:Application+histories` dari APP-03. */
+export interface ApplicationDetail extends Application {
+  histories: ApplicationStatusHistory[];
+}
+
+/** Bentuk `data:Interview` dari INT-01. */
+export interface Interview {
+  id: number;
+  scheduled_at: string;
+  location: string;
+  notes: string | null;
+  application: Application;
+}
+
+export interface StudentApplicationFilters {
+  page?: number;
+}

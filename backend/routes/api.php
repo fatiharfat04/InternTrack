@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\CompanyJobController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\CompanyVerificationController;
 use App\Http\Controllers\Api\PublicJobController;
+use App\Http\Controllers\Api\StudentApplicationController;
+use App\Http\Controllers\Api\StudentInterviewController;
 use App\Http\Controllers\Api\StudentProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,10 +42,17 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 
 // FR-06 / UI-05: profil pendidikan Student (EDU-01, EDU-02).
 // FR-10 / UI-07: pengajuan lamaran Student (APP-01).
+// FR-11–13, FR-27 / UI-08, UI-09: riwayat, detail, pembatalan lamaran, dan
+// jadwal wawancara Student (APP-02…APP-04, INT-01).
 Route::middleware(['auth:sanctum', 'active', 'role:student'])->group(function (): void {
     Route::get('/student/profile', [StudentProfileController::class, 'show']);
     Route::put('/student/profile', [StudentProfileController::class, 'update']);
     Route::post('/jobs/{job}/applications', [ApplicationController::class, 'store']);
+
+    Route::get('/student/applications', [StudentApplicationController::class, 'index']);
+    Route::get('/student/applications/{application}', [StudentApplicationController::class, 'show']);
+    Route::post('/student/applications/{application}/withdraw', [StudentApplicationController::class, 'withdraw']);
+    Route::get('/student/interviews', [StudentInterviewController::class, 'index']);
 });
 
 // FR-14 / UI-10: profil perusahaan dan pengajuan verifikasi (CMP-01, CMP-02, VER-01).
