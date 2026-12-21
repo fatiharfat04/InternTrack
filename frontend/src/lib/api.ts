@@ -1,6 +1,7 @@
 import type {
   AccountPayload,
   Applicant,
+  AppNotification,
   Application,
   ApplicationDetail,
   ApplicationStatus,
@@ -17,6 +18,7 @@ import type {
   JobFilters,
   JobPayload,
   LoginPayload,
+  NotificationFilters,
   Paginated,
   PaginationMeta,
   PasswordPayload,
@@ -388,6 +390,19 @@ export const api = {
           method: 'PUT',
           body: payload,
         })
+      ),
+  },
+
+  /** FR-28 / UI-20: notifikasi dalam aplikasi milik pengguna (NTF-01, NTF-02). */
+  notifications: {
+    list: async (filters: NotificationFilters = {}): Promise<Paginated<AppNotification>> => {
+      const path = withQuery('/notifications', { page: filters.page });
+
+      return unwrapPaginated<AppNotification>(await request(path));
+    },
+    markAsRead: async (id: string): Promise<AppNotification> =>
+      unwrap<AppNotification>(
+        await request(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' })
       ),
   },
 };

@@ -15,6 +15,7 @@ import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { NotFoundPage } from './pages/errors/ForbiddenPage';
 import { JobDetailPage } from './pages/jobs/JobDetailPage';
 import { JobListPage } from './pages/jobs/JobListPage';
+import { NotificationsPage } from './pages/notifications/NotificationsPage';
 import { StudentApplicationDetailPage } from './pages/student/StudentApplicationDetailPage';
 import { StudentApplicationsPage } from './pages/student/StudentApplicationsPage';
 import { StudentEducationPage } from './pages/student/StudentEducationPage';
@@ -175,6 +176,15 @@ export default function App() {
         element={
           <ProtectedLayout roles={['admin']}>
             <DashboardPage />
+          </ProtectedLayout>
+        }
+      />
+
+      <Route
+        path="/notifications"
+        element={
+          <ProtectedLayout>
+            <NotificationsPage />
           </ProtectedLayout>
         }
       />

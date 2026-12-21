@@ -40,6 +40,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                 { to: '/company/profile', label: 'Profil Perusahaan', end: false },
               ]
             : []),
+          { to: '/notifications', label: 'Notifikasi', end: false },
           { to: '/account', label: 'Akun', end: false },
         ];
 

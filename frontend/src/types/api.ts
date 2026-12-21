@@ -310,3 +310,21 @@ export interface InterviewPayload {
   location: string;
   notes: string | null;
 }
+
+/* -------------------------------------------------------------------------- */
+/* FR-28 — Notifikasi dalam aplikasi (NTF-01, NTF-02; UI-20)                   */
+/* -------------------------------------------------------------------------- */
+
+/** Satu notifikasi milik pengguna yang login (NTF-01, NTF-02). */
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  action_url: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+export interface NotificationFilters {
+  page?: number;
+}

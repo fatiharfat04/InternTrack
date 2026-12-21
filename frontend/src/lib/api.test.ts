@@ -549,4 +549,52 @@ describe('api client', () => {
     });
     expect(updated.location).toBe('Ruang Rapat 2');
   });
+
+  it('notifications.list dan markAsRead memanggil NTF-01 dan NTF-02', async () => {
+    const notification = {
+      id: '6f1c2a3e-1111-4c4d-9a9a-1234567890ab',
+      title: 'Status lamaran diperbarui',
+      message:
+        'Status lamaran Anda untuk posisi Magang Backend Developer di PT Maju Bersama berubah menjadi Shortlisted.',
+      action_url: '/student/applications/11',
+      read_at: null,
+      created_at: '2026-12-21T02:00:00.000000Z',
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [notification],
+          meta: {
+            current_page: 2,
+            last_page: 2,
+            per_page: 10,
+            total: 11,
+            from: 11,
+            to: 11,
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: { ...notification, read_at: '2026-12-21T03:00:00.000000Z' },
+        })
+      );
+
+    const result = await api.notifications.list({ page: 2 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/notifications?page=2');
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0].title).toBe('Status lamaran diperbarui');
+    expect(result.meta.current_page).toBe(2);
+
+    const updated = await api.notifications.markAsRead(notification.id);
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/sanctum/csrf-cookie');
+    expect(fetchMock.mock.calls[2][0]).toBe(`/api/notifications/${notification.id}/read`);
+    const options = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(options.method).toBe('PATCH');
+    expect(updated.read_at).toBe('2026-12-21T03:00:00.000000Z');
+  });
 });

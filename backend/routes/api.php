@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CompanyInterviewController;
 use App\Http\Controllers\Api\CompanyJobController;
 use App\Http\Controllers\Api\CompanyProfileController;
 use App\Http\Controllers\Api\CompanyVerificationController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PublicJobController;
 use App\Http\Controllers\Api\StudentApplicationController;
 use App\Http\Controllers\Api\StudentInterviewController;
@@ -45,6 +46,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
     // FR-18 / APP-05: unduhan CV privat untuk Student pemilik lamaran atau
     // Company pemilik lowongan; Admin ditolak 403 (NFR-23).
     Route::get('/applications/{application}/cv', [ApplicationCvController::class, 'show']);
+
+    // FR-28 / UI-20: notifikasi dalam aplikasi milik pengguna (NTF-01, NTF-02).
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead']);
 });
 
 // FR-06 / UI-05: profil pendidikan Student (EDU-01, EDU-02).
