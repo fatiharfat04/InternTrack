@@ -118,7 +118,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
             variant === 'danger'
               ? 'bg-rose-700 hover:bg-rose-800'
-              : 'bg-[#678983] hover:bg-[#52716C]'
+              : 'bg-[#4F6E68] hover:bg-[#3F5A55]'
           }`}
         >
           {confirmLabel}

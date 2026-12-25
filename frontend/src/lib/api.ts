@@ -1,5 +1,15 @@
 import type {
   AccountPayload,
+  AdminApplication,
+  AdminApplicationFilters,
+  AdminCategory,
+  AdminCategoryFilters,
+  AdminCategoryPayload,
+  AdminCompany,
+  AdminCompanyFilters,
+  AdminJobFilters,
+  AdminUser,
+  AdminUserFilters,
   Applicant,
   AppNotification,
   Application,
@@ -8,6 +18,7 @@ import type {
   Category,
   CompanyApplicantFilters,
   CompanyApplicationDetail,
+  CompanyDecisionPayload,
   CompanyJobFilters,
   CompanyProfile,
   CompanyProfilePayload,
@@ -22,6 +33,7 @@ import type {
   Paginated,
   PaginationMeta,
   PasswordPayload,
+  PlatformStatistics,
   RegisterPayload,
   StudentApplicationFilters,
   StudentProfile,
@@ -404,5 +416,108 @@ export const api = {
       unwrap<AppNotification>(
         await request(`/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' })
       ),
+  },
+
+  /** FR-21 / UI-14: manajemen pengguna oleh Admin (ADU-01…ADU-03). */
+  adminUsers: {
+    list: async (filters: AdminUserFilters = {}): Promise<Paginated<AdminUser>> => {
+      const path = withQuery('/admin/users', {
+        role: filters.role,
+        q: filters.q?.trim(),
+        page: filters.page,
+      });
+
+      return unwrapPaginated<AdminUser>(await request(path));
+    },
+    updateStatus: async (id: number | string, isActive: boolean): Promise<AdminUser> =>
+      unwrap<AdminUser>(
+        await request(`/admin/users/${id}`, {
+          method: 'PATCH',
+          body: { is_active: isActive },
+        })
+      ),
+    remove: (id: number | string): Promise<void> =>
+      request<void>(`/admin/users/${id}`, { method: 'DELETE' }),
+  },
+
+  /** FR-22 / UI-15: verifikasi perusahaan oleh Admin (ADV-01, ADV-02). */
+  adminCompanies: {
+    list: async (filters: AdminCompanyFilters = {}): Promise<Paginated<AdminCompany>> => {
+      const path = withQuery('/admin/companies', {
+        status: filters.status,
+        page: filters.page,
+      });
+
+      return unwrapPaginated<AdminCompany>(await request(path));
+    },
+    decide: async (
+      id: number | string,
+      payload: CompanyDecisionPayload
+    ): Promise<AdminCompany> =>
+      unwrap<AdminCompany>(
+        await request(`/admin/companies/${id}/decision`, {
+          method: 'POST',
+          body: payload,
+        })
+      ),
+  },
+
+  /** FR-23 / UI-16: manajemen kategori oleh Admin (CAT-01…CAT-04). */
+  adminCategories: {
+    list: async (filters: AdminCategoryFilters = {}): Promise<Paginated<AdminCategory>> => {
+      const path = withQuery('/admin/categories', { page: filters.page });
+
+      return unwrapPaginated<AdminCategory>(await request(path));
+    },
+    create: async (payload: AdminCategoryPayload): Promise<AdminCategory> =>
+      unwrap<AdminCategory>(
+        await request('/admin/categories', {
+          method: 'POST',
+          body: payload,
+        })
+      ),
+    update: async (
+      id: number | string,
+      payload: AdminCategoryPayload
+    ): Promise<AdminCategory> =>
+      unwrap<AdminCategory>(
+        await request(`/admin/categories/${id}`, {
+          method: 'PUT',
+          body: payload,
+        })
+      ),
+    remove: (id: number | string): Promise<void> =>
+      request<void>(`/admin/categories/${id}`, { method: 'DELETE' }),
+  },
+
+  /** FR-24, FR-26 / UI-17: pemantauan lowongan dan lamaran oleh Admin (MON-01, MON-02). */
+  adminMonitoring: {
+    jobs: async (filters: AdminJobFilters = {}): Promise<Paginated<Job>> => {
+      const path = withQuery('/admin/jobs', {
+        status: filters.status,
+        company_id: filters.company_id,
+        page: filters.page,
+      });
+
+      return unwrapPaginated<Job>(await request(path));
+    },
+    applications: async (
+      filters: AdminApplicationFilters = {}
+    ): Promise<Paginated<AdminApplication>> => {
+      const path = withQuery('/admin/applications', {
+        status: filters.status,
+        job_id: filters.job_id,
+        page: filters.page,
+      });
+
+      return unwrapPaginated<AdminApplication>(await request(path));
+    },
+  },
+
+  /** FR-25, FR-29 / UI-18: statistik platform dan ekspor PDF Admin (STA-01, STA-02). */
+  adminStatistics: {
+    get: async (): Promise<PlatformStatistics> =>
+      unwrap<PlatformStatistics>(await request('/admin/statistics')),
+    pdfUrl: (): string => `${API_BASE}/admin/statistics/pdf`,
   },
 };

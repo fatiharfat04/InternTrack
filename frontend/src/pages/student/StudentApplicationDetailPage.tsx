@@ -139,7 +139,7 @@ export function StudentApplicationDetailPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link
             to="/student/applications"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Kembali ke Lamaran Saya

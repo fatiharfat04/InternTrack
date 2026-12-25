@@ -168,7 +168,7 @@ export function StudentApplicationsPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="mt-4 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             Coba Lagi
           </button>
@@ -188,7 +188,7 @@ export function StudentApplicationsPage() {
           </p>
           <Link
             to="/"
-            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             Cari Lowongan
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -244,7 +244,7 @@ export function StudentApplicationsPage() {
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D8D0BB] pt-4">
                     <Link
                       to={`/student/applications/${application.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55]"
                     >
                       Lihat Detail
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -222,7 +222,7 @@ export function JobListPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
               {loading ? 'Memuat…' : 'Cari'}
@@ -258,7 +258,7 @@ export function JobListPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="mt-4 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             Coba Lagi
           </button>
@@ -285,7 +285,7 @@ export function JobListPage() {
             <button
               type="button"
               onClick={handleReset}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
             >
               <FilterX className="h-4 w-4" aria-hidden="true" />
               Reset Filter
@@ -379,7 +379,7 @@ export function JobListPage() {
                     <button
                       type="button"
                       onClick={() => handleLamar(job)}
-                      className="rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                      className="rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55]"
                     >
                       Lamar
                     </button>

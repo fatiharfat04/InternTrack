@@ -117,6 +117,9 @@ describe('CompanyApplicantsPage', () => {
       'href',
       '/company/applicants/11'
     );
+    expect(
+      within(budiCard).queryByRole('link', { name: /Jadwalkan Wawancara|Tambah Jadwal/ })
+    ).not.toBeInTheDocument();
 
     const sitiCard = screen.getByText('Siti Aminah').closest('article') as HTMLElement;
     expect(within(sitiCard).getByText('Shortlisted')).toBeInTheDocument();
@@ -124,6 +127,9 @@ describe('CompanyApplicantsPage', () => {
       'href',
       '/company/applicants/12'
     );
+    expect(
+      within(sitiCard).getByRole('link', { name: /Jadwalkan Wawancara/ })
+    ).toHaveAttribute('href', '/company/applicants/12?schedule=1');
   });
 
   it('memfilter pelamar berdasarkan status lamaran dan menampilkan keadaan kosong', async () => {

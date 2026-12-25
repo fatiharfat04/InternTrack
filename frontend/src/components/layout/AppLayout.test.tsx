@@ -65,4 +65,136 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Register' })).toHaveAttribute('href', '/register');
   });
+
+  it('menampilkan menu Pengguna hanya untuk Admin', () => {
+    authState.current = {
+      ...authState.current,
+      user: userWithRole('admin'),
+    };
+    const { unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Pengguna' })).toHaveAttribute(
+      'href',
+      '/admin/users'
+    );
+
+    unmount();
+
+    for (const role of ['student', 'company'] as const) {
+      authState.current = {
+        ...authState.current,
+        user: userWithRole(role),
+      };
+      const { unmount: unmountRole } = renderLayout();
+
+      expect(screen.queryByRole('link', { name: 'Pengguna' })).not.toBeInTheDocument();
+      unmountRole();
+    }
+  });
+
+  it('menampilkan menu Perusahaan hanya untuk Admin', () => {
+    authState.current = {
+      ...authState.current,
+      user: userWithRole('admin'),
+    };
+    const { unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Perusahaan' })).toHaveAttribute(
+      'href',
+      '/admin/companies'
+    );
+
+    unmount();
+
+    for (const role of ['student', 'company'] as const) {
+      authState.current = {
+        ...authState.current,
+        user: userWithRole(role),
+      };
+      const { unmount: unmountRole } = renderLayout();
+
+      expect(screen.queryByRole('link', { name: 'Perusahaan' })).not.toBeInTheDocument();
+      unmountRole();
+    }
+  });
+
+  it('menampilkan menu Kategori hanya untuk Admin', () => {
+    authState.current = {
+      ...authState.current,
+      user: userWithRole('admin'),
+    };
+    const { unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Kategori' })).toHaveAttribute(
+      'href',
+      '/admin/categories'
+    );
+
+    unmount();
+
+    for (const role of ['student', 'company'] as const) {
+      authState.current = {
+        ...authState.current,
+        user: userWithRole(role),
+      };
+      const { unmount: unmountRole } = renderLayout();
+
+      expect(screen.queryByRole('link', { name: 'Kategori' })).not.toBeInTheDocument();
+      unmountRole();
+    }
+  });
+
+  it('menampilkan menu Lowongan dan Lamaran hanya untuk Admin', () => {
+    authState.current = {
+      ...authState.current,
+      user: userWithRole('admin'),
+    };
+    const { unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Lowongan dan Lamaran' })).toHaveAttribute(
+      'href',
+      '/admin/monitoring'
+    );
+
+    unmount();
+
+    for (const role of ['student', 'company'] as const) {
+      authState.current = {
+        ...authState.current,
+        user: userWithRole(role),
+      };
+      const { unmount: unmountRole } = renderLayout();
+
+      expect(
+        screen.queryByRole('link', { name: 'Lowongan dan Lamaran' })
+      ).not.toBeInTheDocument();
+      unmountRole();
+    }
+  });
+
+  it('menampilkan menu Statistik hanya untuk Admin', () => {
+    authState.current = {
+      ...authState.current,
+      user: userWithRole('admin'),
+    };
+    const { unmount } = renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Statistik' })).toHaveAttribute(
+      'href',
+      '/admin/statistics'
+    );
+
+    unmount();
+
+    for (const role of ['student', 'company'] as const) {
+      authState.current = {
+        ...authState.current,
+        user: userWithRole(role),
+      };
+      const { unmount: unmountRole } = renderLayout();
+
+      expect(screen.queryByRole('link', { name: 'Statistik' })).not.toBeInTheDocument();
+      unmountRole();
+    }
+  });
 });

@@ -597,4 +597,330 @@ describe('api client', () => {
     expect(options.method).toBe('PATCH');
     expect(updated.read_at).toBe('2026-12-21T03:00:00.000000Z');
   });
+
+  it('adminUsers memanggil ADU-01, ADU-02, dan ADU-03 dengan filter serta status aktif', async () => {
+    const student = {
+      id: 2,
+      name: 'Budi Santoso',
+      email: 'budi@example.com',
+      role: 'student',
+      is_active: true,
+      created_at: '2026-12-10T02:00:00.000000Z',
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [student],
+          meta: {
+            current_page: 2,
+            last_page: 2,
+            per_page: 10,
+            total: 11,
+            from: 11,
+            to: 11,
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: { ...student, is_active: false } })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const result = await api.adminUsers.list({ role: 'student', q: '  budi  ', page: 2 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/users?role=student&q=budi&page=2');
+    expect(result.items).toHaveLength(1);
+    expect(result.meta.total).toBe(11);
+
+    const updated = await api.adminUsers.updateStatus(student.id, false);
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/sanctum/csrf-cookie');
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/admin/users/2');
+    const patchOptions = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(patchOptions.method).toBe('PATCH');
+    expect(JSON.parse(patchOptions.body as string)).toEqual({ is_active: false });
+    expect(updated.is_active).toBe(false);
+
+    await expect(api.adminUsers.remove(student.id)).resolves.toBeNull();
+
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/users/2');
+    expect((fetchMock.mock.calls[3][1] as RequestInit).method).toBe('DELETE');
+  });
+
+  it('adminCompanies memanggil ADV-01 dan ADV-02 dengan filter status serta keputusan', async () => {
+    const company = {
+      id: 7,
+      name: 'PT Maju Bersama',
+      description: 'Perusahaan pengembang perangkat lunak.',
+      address: 'Jl. Sudirman No. 1, Jakarta',
+      website: 'https://majubersama.test',
+      status: 'pending',
+      rejection_reason: null,
+      submitted_at: '2026-12-20T08:00:00.000000Z',
+      is_profile_complete: true,
+      created_at: '2026-12-18T08:00:00.000000Z',
+      user: { id: 5, name: 'Rina Pratama', email: 'rina@majubersama.test' },
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [company],
+          meta: {
+            current_page: 2,
+            last_page: 2,
+            per_page: 10,
+            total: 11,
+            from: 11,
+            to: 11,
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: {
+            ...company,
+            status: 'rejected',
+            rejection_reason: 'Alamat kurang lengkap.',
+          },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, { data: { ...company, status: 'approved' } })
+      );
+
+    const result = await api.adminCompanies.list({ status: 'pending', page: 2 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/companies?status=pending&page=2');
+    expect(result.items).toHaveLength(1);
+    expect(result.meta.total).toBe(11);
+
+    const rejected = await api.adminCompanies.decide(company.id, {
+      status: 'rejected',
+      rejection_reason: 'Alamat kurang lengkap.',
+    });
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/sanctum/csrf-cookie');
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/admin/companies/7/decision');
+    const rejectOptions = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(rejectOptions.method).toBe('POST');
+    expect(JSON.parse(rejectOptions.body as string)).toEqual({
+      status: 'rejected',
+      rejection_reason: 'Alamat kurang lengkap.',
+    });
+    expect(rejected.status).toBe('rejected');
+
+    const approved = await api.adminCompanies.decide(company.id, { status: 'approved' });
+
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/companies/7/decision');
+    const approveOptions = fetchMock.mock.calls[3][1] as RequestInit;
+    expect(JSON.parse(approveOptions.body as string)).toEqual({ status: 'approved' });
+    expect(approved.status).toBe('approved');
+  });
+
+  it('adminCategories memanggil CAT-01…CAT-04 untuk daftar, tambah, ubah, dan hapus', async () => {
+    const category = { id: 3, name: 'Desain', slug: 'desain', jobs_count: 2 };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [category],
+          meta: {
+            current_page: 2,
+            last_page: 2,
+            per_page: 10,
+            total: 11,
+            from: 11,
+            to: 11,
+          },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        jsonResponse(201, {
+          data: { id: 4, name: 'Pemasaran', slug: 'pemasaran', jobs_count: 0 },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: { ...category, name: 'Desain Grafis', slug: 'desain-grafis' },
+        })
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const result = await api.adminCategories.list({ page: 2 });
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/categories?page=2');
+    expect(result.items).toHaveLength(1);
+    expect(result.meta.total).toBe(11);
+
+    const created = await api.adminCategories.create({ name: 'Pemasaran' });
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/sanctum/csrf-cookie');
+    expect(fetchMock.mock.calls[2][0]).toBe('/api/admin/categories');
+    const createOptions = fetchMock.mock.calls[2][1] as RequestInit;
+    expect(createOptions.method).toBe('POST');
+    expect(JSON.parse(createOptions.body as string)).toEqual({ name: 'Pemasaran' });
+    expect(created.slug).toBe('pemasaran');
+
+    const updated = await api.adminCategories.update(category.id, {
+      name: 'Desain Grafis',
+    });
+
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/categories/3');
+    const updateOptions = fetchMock.mock.calls[3][1] as RequestInit;
+    expect(updateOptions.method).toBe('PUT');
+    expect(JSON.parse(updateOptions.body as string)).toEqual({ name: 'Desain Grafis' });
+    expect(updated.slug).toBe('desain-grafis');
+
+    await expect(api.adminCategories.remove(category.id)).resolves.toBeNull();
+
+    expect(fetchMock.mock.calls[4][0]).toBe('/api/admin/categories/3');
+    expect((fetchMock.mock.calls[4][1] as RequestInit).method).toBe('DELETE');
+  });
+
+  it('adminMonitoring memanggil MON-01 dan MON-02 untuk daftar lowongan dan lamaran', async () => {
+    const job = {
+      id: 10,
+      title: 'Magang Desain Grafis',
+      description: 'Membantu tim kreatif.',
+      requirements: null,
+      location: 'Bandung',
+      quota: 2,
+      duration_months: 6,
+      deadline: '2027-01-15',
+      status: 'published',
+      category: { id: 1, name: 'Desain' },
+      company: { id: 2, name: 'PT Alfa' },
+    };
+    const application = {
+      id: 5,
+      status: 'reviewing',
+      applied_at: '2026-12-10T08:00:00.000000Z',
+      applicant: { name: 'Siti Aminah' },
+      job: { id: 10, title: 'Magang Desain Grafis', company: { id: 2, name: 'PT Alfa' } },
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [job],
+          meta: {
+            current_page: 3,
+            last_page: 3,
+            per_page: 10,
+            total: 21,
+            from: 21,
+            to: 21,
+          },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [job],
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: 1,
+            from: 1,
+            to: 1,
+          },
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [application],
+          meta: {
+            current_page: 2,
+            last_page: 2,
+            per_page: 10,
+            total: 11,
+            from: 11,
+            to: 11,
+          },
+        })
+      )
+
+      .mockResolvedValueOnce(
+        jsonResponse(200, {
+          data: [],
+          meta: {
+            current_page: 1,
+            last_page: 1,
+            per_page: 10,
+            total: 0,
+            from: null,
+            to: null,
+          },
+        })
+      );
+
+    const jobs = await api.adminMonitoring.jobs({
+      status: 'published',
+      company_id: 2,
+      page: 3,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      '/api/admin/jobs?status=published&company_id=2&page=3'
+    );
+    expect(jobs.items).toHaveLength(1);
+    expect(jobs.meta.total).toBe(21);
+
+    const defaultJobs = await api.adminMonitoring.jobs();
+
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/admin/jobs');
+    expect(defaultJobs.items).toHaveLength(1);
+
+    const applications = await api.adminMonitoring.applications({
+      status: 'reviewing',
+      job_id: 10,
+      page: 2,
+    });
+
+    expect(fetchMock.mock.calls[2][0]).toBe(
+      '/api/admin/applications?status=reviewing&job_id=10&page=2'
+    );
+    expect(applications.items[0].applicant.name).toBe('Siti Aminah');
+    expect(applications.meta.total).toBe(11);
+
+    const emptyApplications = await api.adminMonitoring.applications();
+
+    expect(fetchMock.mock.calls[3][0]).toBe('/api/admin/applications');
+    expect(emptyApplications.items).toHaveLength(0);
+    expect(emptyApplications.meta.from).toBeNull();
+  });
+
+  it('adminStatistics.get memuat statistik dan pdfUrl mengarah ke endpoint PDF', async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        data: {
+          users: { student: 4, company: 2, admin: 1 },
+          companies: { pending: 1, approved: 1, rejected: 0 },
+          jobs: { draft: 1, published: 2, closed: 0 },
+          applications: {
+            submitted: 1,
+            reviewing: 0,
+            shortlisted: 0,
+            interview: 0,
+            accepted: 0,
+            rejected: 1,
+            withdrawn: 0,
+          },
+        },
+      })
+    );
+
+    const statistics = await api.adminStatistics.get();
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/admin/statistics');
+    expect((fetchMock.mock.calls[0][1] as RequestInit).method).toBe('GET');
+    expect(statistics.users.student).toBe(4);
+    expect(statistics.applications.rejected).toBe(1);
+    expect(api.adminStatistics.pdfUrl()).toBe('/api/admin/statistics/pdf');
+  });
 });

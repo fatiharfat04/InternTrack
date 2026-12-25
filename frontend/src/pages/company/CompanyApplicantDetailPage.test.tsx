@@ -110,9 +110,9 @@ const interviewDetail: CompanyApplicationDetail = {
   interviews: [interview],
 };
 
-function renderPage(id = '11') {
+function renderPage(id = '11', search = '') {
   return render(
-    <MemoryRouter initialEntries={[`/company/applicants/${id}`]}>
+    <MemoryRouter initialEntries={[`/company/applicants/${id}${search}`]}>
       <Routes>
         <Route path="/company/applicants/:id" element={<CompanyApplicantDetailPage />} />
         <Route path="/company/jobs/:jobId/applicants" element={<div>daftar pelamar</div>} />
@@ -245,6 +245,41 @@ describe('CompanyApplicantDetailPage', () => {
     expect(screen.getByText('Kantor Pusat — Ruang Rapat 1')).toBeInTheDocument();
     expect(screen.getByText('Bawa portofolio.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ubah Jadwal' })).toBeEnabled();
+    expect(screen.queryByRole('form', { name: 'Form jadwal wawancara' })).not.toBeInTheDocument();
+  });
+
+  it('membuka formulir tambah jadwal untuk Interview saat dibuka lewat pintasan jadwalkan', async () => {
+    getMock.mockResolvedValue(interviewDetail);
+
+    renderPage('11', '?schedule=1');
+
+    expect(await screen.findByText('Budi Santoso')).toBeInTheDocument();
+    const form = screen.getByRole('form', { name: 'Form jadwal wawancara' });
+    expect(
+      within(form).getByRole('heading', { name: 'Tambah Jadwal Wawancara' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Kantor Pusat — Ruang Rapat 1')).toBeInTheDocument();
+  });
+
+  it('tidak membuka formulir jadwal lewat pintasan untuk lamaran berstatus akhir', async () => {
+    getMock.mockResolvedValue({
+      ...baseDetail,
+      status: 'rejected',
+      histories: [
+        ...baseDetail.histories,
+        {
+          id: 3,
+          old_status: 'shortlisted',
+          new_status: 'rejected',
+          changed_at: '2026-12-17T02:00:00.000000Z',
+          note: null,
+        },
+      ],
+    });
+
+    renderPage('11', '?schedule=1');
+
+    expect(await screen.findByText('Budi Santoso')).toBeInTheDocument();
     expect(screen.queryByRole('form', { name: 'Form jadwal wawancara' })).not.toBeInTheDocument();
   });
 

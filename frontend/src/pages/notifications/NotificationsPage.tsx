@@ -181,7 +181,7 @@ export function NotificationsPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="mt-4 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             Coba Lagi
           </button>
@@ -246,7 +246,7 @@ export function NotificationsPage() {
                         type="button"
                         onClick={() => handleMarkAsRead(notification.id)}
                         disabled={markingId !== null}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         {markingId === notification.id ? 'Menandai…' : 'Tandai Dibaca'}

@@ -157,7 +157,7 @@ export function CompanyApplicantsPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link
             to="/company/applicants"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Kembali ke Pilih Lowongan
@@ -282,7 +282,7 @@ export function CompanyApplicantsPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="mt-4 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="mt-4 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             Coba Lagi
           </button>
@@ -396,11 +396,22 @@ export function CompanyApplicantsPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D8D0BB] pt-4">
                   <Link
                     to={`/company/applicants/${applicant.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55]"
                   >
                     Lihat Detail
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
+                  {(applicant.status === 'shortlisted' || applicant.status === 'interview') && (
+                    <Link
+                      to={`/company/applicants/${applicant.id}?schedule=1`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8D0BB] bg-white px-3.5 py-2 text-xs font-semibold text-[#181D31] transition-colors hover:bg-[#E6DDC4]/50"
+                    >
+                      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {applicant.status === 'shortlisted'
+                        ? 'Jadwalkan Wawancara'
+                        : 'Tambah Jadwal'}
+                    </Link>
+                  )}
                 </div>
               </article>
             ))}

@@ -14,7 +14,7 @@ NFR-01…NFR-30).
 | Frontend | React 19 + TypeScript + Vite + Tailwind CSS 4 + React Router 7 + Chart.js |
 | Backend | Laravel 13 (PHP 8.4) + Sanctum stateful SPA |
 | Database | MySQL 8.4 (`interntrack`) |
-| PDF | DomPDF (server-side, satu-satunya Blade) |
+| PDF | DomPDF (server-side; Blade untuk laporan PDF dan halaman pemeliharaan 503) |
 | Pengujian | PHPUnit (backend), Vitest + React Testing Library (frontend) |
 
 Token autentikasi **tidak** disimpan di `localStorage`/`sessionStorage`.
@@ -78,6 +78,17 @@ Vite mem-proxy `/api` dan `/sanctum` ke `http://localhost:8000`, sehingga SPA
 dan API berbagi origin `localhost:5173` dan cookie sesi Sanctum dapat dipakai
 tanpa konfigurasi CORS lintas origin.
 
+Untuk menjalankan seluruh aplikasi dari satu origin di `http://localhost:8000`
+tanpa server Vite, bangun frontend lalu jalankan Laravel:
+
+```bash
+cd frontend && npm run build
+cd ../backend && php artisan serve --host=localhost --port=8000
+```
+
+Laravel menyajikan `frontend/dist` untuk semua route non-API (termasuk route
+SPA seperti `/login` dan `/admin/statistics`).
+
 ## Perintah penting
 
 | Perintah | Lokasi | Fungsi |
@@ -88,36 +99,114 @@ tanpa konfigurasi CORS lintas origin.
 | `npm run dev` | frontend | server pengembangan Vite |
 | `npm run build` | frontend | type-check + build produksi |
 | `npm test` | frontend | Vitest (sekali jalan) |
+| `php artisan db:seed --class=PerformanceSeeder` | backend | isi dataset uji 1.000 lowongan & 5.000 lamaran (hanya basis data uji) |
+
+## Mode pemeliharaan
+
+Aktifkan mode pemeliharaan agar pengunjung melihat halaman 503 khusus
+(`backend/resources/views/errors/503.blade.php`) tanpa mengubah data:
+
+```bash
+cd backend
+php artisan down --retry=60
+# ... pekerjaan pemeliharaan ...
+php artisan up
+```
+
+Selama mode aktif, halaman web dan endpoint API mengembalikan 503; klien
+menerima header `Retry-After`. Data tidak diubah oleh perintah `down`/`up`.
+
+## Pencadangan dan pemulihan basis data
+
+Prosedur memakai utilitas MySQL/MariaDB (`mysqldump` dan `mysql`). Pada
+Laragon, binary berada di `C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\`;
+tambahkan ke `PATH` atau sebutkan path lengkap. Contoh di bawah memakai
+`127.0.0.1:3306`, user `root`, dan database `interntrack`; sesuaikan dengan
+`DB_*` pada `backend/.env`.
+
+### Cadangan
+
+```bash
+cd backend
+mysqldump -h 127.0.0.1 -P 3306 -u root -p \
+  --single-transaction --routines --triggers --no-tablespaces \
+  interntrack > backup-interntrack-YYYYMMDD-HHmmss.sql
+```
+
+Berkas SQL memuat skema dan data seluruh tabel domain. Berkas CV yang
+diunggah berada di `backend/storage/app/private/cvs/` dan **tidak** termasuk
+dump basis data; cadangkan direktori tersebut terpisah bila diperlukan.
+
+### Pemulihan ke basis data kosong
+
+1. Buat basis data tujuan yang masih kosong:
+
+   ```sql
+   CREATE DATABASE interntrack_restore
+     CHARACTER SET utf8mb4
+     COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. Impor cadangan:
+
+   ```bash
+   mysql -h 127.0.0.1 -P 3306 -u root -p interntrack_restore < backup-interntrack-YYYYMMDD-HHmmss.sql
+   ```
+
+3. Verifikasi seluruh tabel dapat dibaca:
+
+   ```bash
+   mysql -h 127.0.0.1 -P 3306 -u root -p interntrack_restore -e "SHOW TABLES; SELECT COUNT(*) AS users FROM users; SELECT COUNT(*) AS jobs FROM jobs; SELECT COUNT(*) AS applications FROM applications;"
+   ```
+
+4. Arahkan `DB_DATABASE` pada `.env` ke basis data hasil pemulihan, lalu
+   jalankan `php artisan config:clear` dan periksa aplikasi.
+
+Sebagai alternatif pada lingkungan pengembangan, pulihkan ke database baru
+lalu bandingkan jumlah baris tabel utama (`users`, `companies`, `jobs`,
+`applications`) dengan sumber sebelum mengganti database aktif.
+
+## Dataset uji performa
+
+`PerformanceSeeder` bersifat opsional dan menolak berjalan bila data
+`perf-*@interntrack.test` sudah ada. Jalankan **hanya** pada basis data uji:
+
+```bash
+cd backend
+php artisan migrate --force
+php artisan db:seed --class=PerformanceSeeder
+```
+
+Dataset berisi 20 perusahaan, 500 mahasiswa, 1.000 lowongan (700 Published),
+dan 5.000 lamaran; semua akun memakai password `Password#123`. Jangan
+menjalankan seeder ini pada basis data pengembangan/produksi yang berisi data
+nyata.
 
 ## Dokumentasi
 
-- `docs/PHASE-0-PROJECT-AUDIT.md` — audit kondisi awal proyek
-- `docs/PHASE-1-ARCHITECTURE.md` — arsitektur, matriks otorisasi, kontrak API
-- `docs/PHASE-2-SETUP.md` — setup lingkungan & tooling
-- `docs/PHASE-3-DATABASE.md` — implementasi skema basis data
-- `docs/PHASE-4-AUTH.md` — autentikasi, sesi, dan profil akun
-- `docs/PHASE-5-PROFILE.md` — profil pendidikan Student & profil/verifikasi perusahaan
-- `docs/PHASE-6-JOBS.md` — lowongan publik, kategori, dan pengajuan lamaran
-- `docs/PHASE-7-JOBS.md` — manajemen lowongan Company & penutupan otomatis
-- `docs/PHASE-8-APPLICATIONS.md` — riwayat, pembatalan lamaran & jadwal wawancara Student
-- `docs/PHASE-9-APPLICANTS.md` — manajemen pelamar Company, status seleksi & penjadwalan wawancara
-- `docs/PHASE-10-NOTIFICATIONS.md` — notifikasi dalam aplikasi (UI-20, NTF-01/NTF-02)
+- `docs/PHASE.md` — riwayat lengkap pengembangan Phase 0–16 (keputusan teknis, kontrak API, file, pengujian, catatan tiap fase)
+- `docs/PROGRESS.md` — ringkasan kemajuan pengembangan, checklist FR/UI/API, dan persentase penyelesaian
 - `docs/DATABASE.md` — referensi skema & kamus data
-- `docs/TESTING-REPORT.md` — hasil pengujian (diisi pada fase pengujian)
+- `docs/TESTING-REPORT.md` — laporan pengujian & QA: hasil otomatis, NFR, audit responsif, performa, dan risiko tersisa
 
 ## Status pengembangan
 
-Fase 0–10 selesai: audit, arsitektur, setup, skema basis data 9 tabel,
-autentikasi & akun (UI-01, UI-02, UI-04), profil pendidikan Student (UI-05),
-profil/verifikasi perusahaan (UI-10), lowongan publik dan pengajuan lamaran
-Student (UI-06, UI-07, UI-21), manajemen lowongan Company (UI-11), riwayat,
-timeline, pembatalan lamaran, dan jadwal wawancara Student (UI-08, UI-09),
-manajemen pelamar Company, perubahan status seleksi, dan penjadwalan
-wawancara (UI-12, UI-13), serta notifikasi dalam aplikasi untuk semua role
-(UI-20, NTF-01, NTF-02).
-
-Modul pengelolaan Admin (pengguna, verifikasi perusahaan, kategori, pemantauan
-lowongan dan lamaran, statistik) dikerjakan pada fase berikutnya.
+Fase 0–16 selesai: seluruh fitur fungsional SRS (FR-01…FR-29, UI-01…UI-21,
+BR-01…BR-11, 48 endpoint API) telah diimplementasikan dan diuji otomatis, dan
+Phase 16 (Pengujian & QA) telah menjalankan verifikasi otomatis, melengkapi
+halaman galat UI-19 (403/404/419/429/500), mode pemeliharaan 503, audit
+kontras WCAG, code-splitting halaman Admin, audit responsif 360/768/1280 px
+(102 tampilan halaman tanpa overflow horizontal), serta pengukuran NFR
+performa pada dataset 1.000 lowongan/5.000 lamaran. Tindak lanjut QA menutup
+restore dump ke MySQL kosong (NFR-07), pintasan 3 klik jadwal wawancara
+Company (NFR-10), UC-01…UC-07 lintas peramban pada Chrome 159 dan Edge 159
+(NFR-12, 0 exception runtime), dan muat UI-18 **0,84 dtk** dingin /
+0,61–0,68 dtk hangat dengan aset statis + OPcache (NFR-18). Untuk produksi,
+sajikan `frontend/dist/assets` langsung dari web server, aktifkan OPcache PHP,
+dan setel `APP_DEBUG=false`. Hasil lengkap, termasuk verifikasi manual yang
+belum dapat dijalankan di lingkungan ini (NFR-12 Firefox/Safari, instalasi
+mesin bersih, dan pengukuran pada MySQL/web server produksi aktual), ada di
+`docs/TESTING-REPORT.md`.
 
 Akun Admin awal dibuat oleh `AdminSeeder` dengan kredensial dari `.env`
 (`ADMIN_EMAIL`/`ADMIN_PASSWORD`; default pengembangan

@@ -328,3 +328,126 @@ export interface AppNotification {
 export interface NotificationFilters {
   page?: number;
 }
+
+/* -------------------------------------------------------------------------- */
+/* FR-21 — Manajemen pengguna oleh Admin (ADU-01…ADU-03; UI-14)               */
+/* -------------------------------------------------------------------------- */
+
+/** Bentuk `data:User` untuk manajemen Admin (ADU-01, ADU-02). */
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AdminUserFilters {
+  role?: UserRole;
+  q?: string;
+  page?: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* FR-22 — Verifikasi perusahaan oleh Admin (ADV-01, ADV-02; UI-15)           */
+/* -------------------------------------------------------------------------- */
+
+/** Bentuk `data:Company` untuk verifikasi Admin (ADV-01, ADV-02). */
+export interface AdminCompany {
+  id: number;
+  name: string;
+  description: string | null;
+  address: string | null;
+  website: string | null;
+  status: CompanyStatus;
+  rejection_reason: string | null;
+  submitted_at: string | null;
+  is_profile_complete: boolean;
+  created_at: string;
+  user: {
+    id: number | null;
+    name: string | null;
+    email: string | null;
+  };
+}
+
+export type CompanyDecision = 'approved' | 'rejected';
+
+/** Payload ADV-02 (POST /api/admin/companies/{company}/decision). */
+export interface CompanyDecisionPayload {
+  status: CompanyDecision;
+  rejection_reason?: string | null;
+}
+
+export interface AdminCompanyFilters {
+  status?: CompanyStatus;
+  page?: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* FR-23 — Manajemen kategori oleh Admin (CAT-01…CAT-04; UI-16)               */
+/* -------------------------------------------------------------------------- */
+
+/** Bentuk `data:Category` untuk manajemen Admin (CAT-01…CAT-03). */
+export interface AdminCategory {
+  id: number;
+  name: string;
+  slug: string;
+  jobs_count: number;
+}
+
+export interface AdminCategoryFilters {
+  page?: number;
+}
+
+/** Payload CAT-02 dan CAT-03 (nama kategori). */
+export interface AdminCategoryPayload {
+  name: string;
+}
+
+/* -------------------------------------------------------------------------- */
+/* FR-24, FR-26 — Pemantauan lowongan & lamaran oleh Admin (MON-01, MON-02)    */
+/* -------------------------------------------------------------------------- */
+
+export interface AdminJobFilters {
+  status?: JobStatus;
+  company_id?: number;
+  page?: number;
+}
+
+/** Bentuk `data:Application` untuk pemantauan Admin; tanpa data CV (K-13). */
+export interface AdminApplication {
+  id: number;
+  status: ApplicationStatus;
+  applied_at: string;
+  applicant: {
+    name: string;
+  };
+  job: {
+    id: number;
+    title: string;
+    company: {
+      id: number;
+      name: string;
+    };
+  };
+}
+
+export interface AdminApplicationFilters {
+  status?: ApplicationStatus;
+  job_id?: number;
+  page?: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* FR-25, FR-29 — Statistik platform & ekspor PDF (STA-01, STA-02; UI-18)      */
+/* -------------------------------------------------------------------------- */
+
+/** Bentuk `data` gabungan STA-01: jumlah per role/status (tanpa data pribadi). */
+export interface PlatformStatistics {
+  users: Record<UserRole, number>;
+  companies: Record<CompanyStatus, number>;
+  jobs: Record<JobStatus, number>;
+  applications: Record<ApplicationStatus, number>;
+}

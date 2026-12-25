@@ -15,8 +15,8 @@ import {
   StickyNote,
   UserRound,
 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { PageLoader } from '../../components/ui/PageLoader';
 import { ApiError, api } from '../../lib/api';
 import {
@@ -72,6 +72,9 @@ function formatGrade(value: number | null): string {
  */
 export function CompanyApplicantDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const scheduleRequested = searchParams.get('schedule') === '1';
+  const scheduleRequestConsumed = useRef(false);
 
   const [detail, setDetail] = useState<CompanyApplicationDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -118,9 +121,13 @@ export function CompanyApplicantDetailPage() {
         setNotes('');
         setInterviewErrors({});
 
+        const canScheduleNow =
+          result.status === 'shortlisted' || result.status === 'interview';
         const shouldOpenCreate =
           result.status === 'shortlisted' ||
-          (result.status === 'interview' && result.interviews.length === 0);
+          (result.status === 'interview' && result.interviews.length === 0) ||
+          (canScheduleNow && scheduleRequested && !scheduleRequestConsumed.current);
+        scheduleRequestConsumed.current = true;
         setInterviewFormMode(shouldOpenCreate ? { mode: 'create' } : null);
       })
       .catch((caught: unknown) => {
@@ -310,7 +317,7 @@ export function CompanyApplicantDetailPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link
             to="/company/applicants"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Kembali ke Pilih Lowongan
@@ -483,7 +490,7 @@ export function CompanyApplicantDetailPage() {
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-[#D8D0BB] pt-4">
           <a
             href={api.companyApplicants.cvUrl(detail.id)}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Unduh CV (PDF)
@@ -547,7 +554,7 @@ export function CompanyApplicantDetailPage() {
             <button
               type="submit"
               disabled={statusSaving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {statusSaving ? 'Menyimpan…' : 'Simpan Status'}
             </button>
@@ -764,7 +771,7 @@ export function CompanyApplicantDetailPage() {
               <button
                 type="submit"
                 disabled={interviewSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {interviewSaving
                   ? 'Menyimpan…'
@@ -789,7 +796,7 @@ export function CompanyApplicantDetailPage() {
             type="button"
             onClick={openCreateForm}
             disabled={interviewSaving}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {detail.status === 'shortlisted'

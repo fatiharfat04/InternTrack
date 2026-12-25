@@ -189,7 +189,7 @@ export function AccountProfilePage() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#52716C] disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {savingProfile ? 'Menyimpan…' : 'Simpan Perubahan'}
           </button>
@@ -284,7 +284,7 @@ export function AccountProfilePage() {
           <button
             type="submit"
             disabled={savingPassword}
-            className="rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#52716C] disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {savingPassword ? 'Menyimpan…' : 'Perbarui Kata Sandi'}
           </button>

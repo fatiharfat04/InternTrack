@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\CompanyVerificationController as AdminCompanyVerificationController;
+use App\Http\Controllers\Api\Admin\MonitoringController as AdminMonitoringController;
+use App\Http\Controllers\Api\Admin\StatisticsController as AdminStatisticsController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\ApplicationCvController;
 use App\Http\Controllers\Api\AuthController;
@@ -89,4 +94,31 @@ Route::middleware(['auth:sanctum', 'active', 'role:company'])->group(function ()
     Route::patch('/company/applications/{application}/status', [CompanyApplicantController::class, 'updateStatus']);
     Route::post('/company/applications/{application}/interviews', [CompanyInterviewController::class, 'store']);
     Route::put('/company/interviews/{interview}', [CompanyInterviewController::class, 'update']);
+});
+
+// FR-21 / UI-14: manajemen pengguna oleh Admin (ADU-01…ADU-03).
+// FR-22 / UI-15: verifikasi perusahaan oleh Admin (ADV-01, ADV-02).
+// FR-23 / UI-16: manajemen kategori oleh Admin (CAT-01…CAT-04).
+Route::middleware(['auth:sanctum', 'active', 'role:admin'])->prefix('admin')->group(function (): void {
+    Route::get('/users', [AdminUserController::class, 'index']);
+    Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+    Route::delete('/users/{user}', [AdminUserController::class, 'destroy']);
+
+    Route::get('/companies', [AdminCompanyVerificationController::class, 'index']);
+    Route::post('/companies/{company}/decision', [AdminCompanyVerificationController::class, 'decision']);
+
+    Route::get('/categories', [AdminCategoryController::class, 'index']);
+    Route::post('/categories', [AdminCategoryController::class, 'store']);
+    Route::put('/categories/{category}', [AdminCategoryController::class, 'update']);
+    Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy']);
+
+    // FR-24, FR-26 / UI-17: pemantauan lowongan dan lamaran oleh Admin, hanya
+    // baca dan tanpa data CV (MON-01, MON-02).
+    Route::get('/jobs', [AdminMonitoringController::class, 'jobs']);
+    Route::get('/applications', [AdminMonitoringController::class, 'applications']);
+
+    // FR-25, FR-29 / UI-18: statistik platform dan ekspor PDF oleh Admin
+    // (STA-01, STA-02).
+    Route::get('/statistics', [AdminStatisticsController::class, 'show']);
+    Route::get('/statistics/pdf', [AdminStatisticsController::class, 'pdf']);
 });

@@ -86,7 +86,7 @@ export function GuestApplyPrompt({ jobId, jobTitle, onClose }: GuestApplyPromptP
           <button
             type="button"
             onClick={() => goTo('/login')}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Login

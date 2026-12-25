@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { GuestOnlyRoute, ProtectedRoute } from './components/RouteGuards';
+import { PageLoader } from './components/ui/PageLoader';
 import { AccountProfilePage } from './pages/account/AccountProfilePage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
@@ -12,7 +13,13 @@ import { CompanyJobFormPage } from './pages/company/CompanyJobFormPage';
 import { CompanyJobsPage } from './pages/company/CompanyJobsPage';
 import { CompanyProfilePage } from './pages/company/CompanyProfilePage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
-import { NotFoundPage } from './pages/errors/ForbiddenPage';
+import {
+  ForbiddenPage,
+  NotFoundPage,
+  ServerErrorPage,
+  SessionExpiredPage,
+  TooManyRequestsPage,
+} from './pages/errors/ForbiddenPage';
 import { JobDetailPage } from './pages/jobs/JobDetailPage';
 import { JobListPage } from './pages/jobs/JobListPage';
 import { NotificationsPage } from './pages/notifications/NotificationsPage';
@@ -22,12 +29,42 @@ import { StudentEducationPage } from './pages/student/StudentEducationPage';
 import { StudentInterviewsPage } from './pages/student/StudentInterviewsPage';
 import type { UserRole } from './types/api';
 
+const AdminCategoriesPage = lazy(() =>
+  import('./pages/admin/AdminCategoriesPage').then((module) => ({
+    default: module.AdminCategoriesPage,
+  }))
+);
+const AdminCompaniesPage = lazy(() =>
+  import('./pages/admin/AdminCompaniesPage').then((module) => ({
+    default: module.AdminCompaniesPage,
+  }))
+);
+const AdminMonitoringPage = lazy(() =>
+  import('./pages/admin/AdminMonitoringPage').then((module) => ({
+    default: module.AdminMonitoringPage,
+  }))
+);
+const AdminStatisticsPage = lazy(() =>
+  import('./pages/admin/AdminStatisticsPage').then((module) => ({
+    default: module.AdminStatisticsPage,
+  }))
+);
+const AdminUsersPage = lazy(() =>
+  import('./pages/admin/AdminUsersPage').then((module) => ({
+    default: module.AdminUsersPage,
+  }))
+);
+
 function ProtectedLayout({ children, roles }: { children: ReactNode; roles?: UserRole[] }) {
   return (
     <ProtectedRoute roles={roles}>
       <AppLayout>{children}</AppLayout>
     </ProtectedRoute>
   );
+}
+
+function LazyPage({ children, label = 'Memuat halaman…' }: { children: ReactNode; label?: string }) {
+  return <Suspense fallback={<PageLoader label={label} />}>{children}</Suspense>;
 }
 
 export default function App() {
@@ -66,6 +103,12 @@ export default function App() {
           </GuestOnlyRoute>
         }
       />
+
+      <Route path="/403" element={<ForbiddenPage />} />
+      <Route path="/404" element={<NotFoundPage />} />
+      <Route path="/419" element={<SessionExpiredPage />} />
+      <Route path="/429" element={<TooManyRequestsPage />} />
+      <Route path="/500" element={<ServerErrorPage />} />
 
       <Route
         path="/student"
@@ -176,6 +219,58 @@ export default function App() {
         element={
           <ProtectedLayout roles={['admin']}>
             <DashboardPage />
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <ProtectedLayout roles={['admin']}>
+            <LazyPage>
+              <AdminUsersPage />
+            </LazyPage>
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/admin/companies"
+        element={
+          <ProtectedLayout roles={['admin']}>
+            <LazyPage>
+              <AdminCompaniesPage />
+            </LazyPage>
+          </ProtectedLayout>
+        }
+      />
+      <Route
+        path="/admin/categories"
+        element={
+          <ProtectedLayout roles={['admin']}>
+            <LazyPage>
+              <AdminCategoriesPage />
+            </LazyPage>
+          </ProtectedLayout>
+        }
+      />
+
+      <Route
+        path="/admin/monitoring"
+        element={
+          <ProtectedLayout roles={['admin']}>
+            <LazyPage>
+              <AdminMonitoringPage />
+            </LazyPage>
+          </ProtectedLayout>
+        }
+      />
+
+      <Route
+        path="/admin/statistics"
+        element={
+          <ProtectedLayout roles={['admin']}>
+            <LazyPage label="Memuat statistik platform…">
+              <AdminStatisticsPage />
+            </LazyPage>
           </ProtectedLayout>
         }
       />

@@ -1,10 +1,13 @@
 import {
   ArrowRight,
+  BarChart3,
   Building2,
   CalendarClock,
+  ClipboardList,
   FileText,
   GraduationCap,
   ShieldCheck,
+  Tags,
   UserRound,
   Users,
 } from 'lucide-react';
@@ -81,7 +84,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/student/education"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Buka Profil Pendidikan
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -99,7 +102,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/student/applications"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Lihat Lamaran Saya
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -117,7 +120,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/student/interviews"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Lihat Jadwal Wawancara
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -139,7 +142,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/company/profile"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Buka Profil Perusahaan
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -157,7 +160,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/company/jobs"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Kelola Lowongan
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -175,7 +178,7 @@ export function DashboardPage() {
               </p>
               <Link
                 to="/company/applicants"
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#52716C]"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Kelola Pelamar
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -185,21 +188,100 @@ export function DashboardPage() {
         )}
 
         {user.role === 'admin' && (
-          <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
-            <div className="flex items-center gap-2 text-[#4F6E68]">
-              <FileText className="h-4 w-4" aria-hidden="true" />
-              <h2 className="text-sm font-semibold text-[#181D31]">Modul berikutnya</h2>
-            </div>
-            <ul className="mt-4 space-y-2 text-sm text-[#59616B]">
-              <li className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#678983]" aria-hidden="true" />
-                <span>
-                  Manajemen pengguna, verifikasi perusahaan, kategori, dan statistik tersedia
-                  bertahap.
-                </span>
-              </li>
-            </ul>
-          </section>
+          <>
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <Users className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Manajemen Pengguna</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Lihat daftar akun Student, Company, dan Admin, nonaktifkan atau aktifkan akses,
+                serta hapus akun yang tidak memiliki lowongan atau lamaran.
+              </p>
+              <Link
+                to="/admin/users"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
+              >
+                Kelola Pengguna
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Verifikasi Perusahaan</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Tinjau perusahaan berstatus Pending yang telah mengajukan verifikasi, lalu tetapkan
+                disetujui atau ditolak beserta alasannya.
+              </p>
+              <Link
+                to="/admin/companies"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
+              >
+                Tinjau Verifikasi
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <Tags className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Manajemen Kategori</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Tambah, ubah, dan hapus kategori lowongan. Kategori yang masih dipakai lowongan
+                tidak dapat dihapus.
+              </p>
+              <Link
+                to="/admin/categories"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
+              >
+                Kelola Kategori
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">
+                  Pemantauan Lowongan dan Lamaran
+                </h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Pantau seluruh lowongan dan lamaran lintas perusahaan secara baca-saja, dengan
+                filter status, perusahaan, dan lowongan. Berkas CV pelamar tidak dapat diakses
+                Admin.
+              </p>
+              <Link
+                to="/admin/monitoring"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
+              >
+                Buka Pemantauan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section className="rounded-xl border border-[#D8D0BB] bg-white p-5">
+              <div className="flex items-center gap-2 text-[#4F6E68]">
+                <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                <h2 className="text-sm font-semibold text-[#181D31]">Statistik Platform</h2>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-[#59616B]">
+                Lihat grafik jumlah pengguna, perusahaan, lowongan, dan lamaran, lalu ekspor
+                ringkasan statistik platform ke dokumen PDF.
+              </p>
+              <Link
+                to="/admin/statistics"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
+              >
+                Lihat Statistik
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+          </>
         )}
       </div>
     </div>

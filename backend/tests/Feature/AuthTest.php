@@ -49,6 +49,27 @@ class AuthTest extends TestCase
         $this->assertNull($user->company);
     }
 
+    public function test_registrasi_langsung_membuat_sesi_login(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'Sari Lestari',
+            'email' => 'sari@example.com',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            'role' => 'student',
+        ]);
+
+        $response->assertCreated();
+
+        $user = User::where('email', 'sari@example.com')->firstOrFail();
+
+        $this->assertAuthenticatedAs($user);
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('data.email', 'sari@example.com');
+    }
+
     public function test_registrasi_company_membuat_profil_perusahaan_pending(): void
     {
         $response = $this->postJson('/api/register', [

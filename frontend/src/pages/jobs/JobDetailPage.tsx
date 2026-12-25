@@ -186,7 +186,7 @@ export function JobDetailPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Kembali ke Daftar Lowongan
@@ -412,7 +412,7 @@ export function JobDetailPage() {
                   <button
                     type="button"
                     onClick={() => setProfileReloadKey((key) => key + 1)}
-                    className="mt-3 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                    className="mt-3 rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55]"
                   >
                     Coba Lagi
                   </button>
@@ -428,7 +428,7 @@ export function JobDetailPage() {
                   </p>
                   <Link
                     to="/student/education"
-                    className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#678983] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3F5A55]"
                   >
                     <GraduationCap className="h-4 w-4" aria-hidden="true" />
                     Lengkapi Profil Pendidikan
@@ -504,7 +504,7 @@ export function JobDetailPage() {
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {submitting ? (
                           <Upload className="h-4 w-4" aria-hidden="true" />
@@ -547,7 +547,7 @@ export function JobDetailPage() {
               type="button"
               onClick={handleLamar}
               disabled={applied}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#678983] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#4F6E68] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {applied ? 'Lamaran Terkirim' : 'Lamar'}

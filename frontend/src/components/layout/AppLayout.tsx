@@ -40,6 +40,15 @@ export function AppLayout({ children }: AppLayoutProps) {
                 { to: '/company/profile', label: 'Profil Perusahaan', end: false },
               ]
             : []),
+          ...(user.role === 'admin'
+            ? [
+                { to: '/admin/users', label: 'Pengguna', end: false },
+                { to: '/admin/companies', label: 'Perusahaan', end: false },
+                { to: '/admin/categories', label: 'Kategori', end: false },
+                { to: '/admin/monitoring', label: 'Lowongan dan Lamaran', end: false },
+                { to: '/admin/statistics', label: 'Statistik', end: false },
+              ]
+            : []),
           { to: '/notifications', label: 'Notifikasi', end: false },
           { to: '/account', label: 'Akun', end: false },
         ];
@@ -117,7 +126,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-[#678983] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#4F6E68]"
+                className="rounded-lg bg-[#4F6E68] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#3F5A55]"
               >
                 Register
               </Link>
